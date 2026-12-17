@@ -1,0 +1,278 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource/departure-mono/400.css";
+@import "lenis/dist/lenis.css";
+
+@theme {
+  --color-paper: #f4f4f1;
+  --color-paper-2: #e8e8e4;
+  --color-ink: #111110;
+  --color-night: #0f0f0e;
+  --color-night-2: #1d1d1b;
+  --color-muted: #85857f;
+  /* the one colour: see src/theme.ts */
+  --color-accent: #c6f432;
+  --color-accent-ink: #111110;
+  /* shadcn names, used by components/ui */
+  --color-background: #f4f4f1;
+  --color-foreground: #111110;
+  --color-muted-foreground: #85857f;
+
+  --font-sans: "Archivo Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Departure Mono", ui-monospace, monospace;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-inout: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+/* the blue version */
+:root[data-theme="blue"] {
+  --color-accent: #4867d2;
+  --color-accent-ink: #ffffff;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  canvas,
+  svg {
+    display: block;
+  }
+}
+
+/* small pixel-type annotations */
+.label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+/* the one typeface, stretched wide or squeezed narrow for contrast */
+.f-wide {
+  font-stretch: 125%;
+}
+.f-narrow {
+  font-stretch: 72%;
+}
+
+/* ---- the grain: the line's texture, made in lib/grain.tsx --------------- */
+.grain-fill {
+  background-color: var(--color-accent);
+  background-image: var(--grain, none);
+  background-size: 360px 360px;
+}
+.grain-text {
+  background-color: var(--color-accent);
+  background-image: var(--grain, none);
+  background-size: 360px 360px;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ---- rolling letters on hover ------------------------------------------- */
+.roll {
+  display: inline-flex;
+  white-space: pre;
+}
+.roll-ch {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  line-height: 1.05;
+  vertical-align: top;
+}
+.roll-ch > span {
+  display: block;
+  transition: transform 0.55s var(--ease-expo);
+  transition-delay: calc(var(--i) * 16ms);
+}
+.roll-ch > span + span {
+  position: absolute;
+  left: 0;
+  top: 100%;
+}
+.roll-host:hover .roll-ch > span,
+.roll-host:focus-visible .roll-ch > span {
+  transform: translateY(-100%);
+}
+
+/* ---- outlined display type ---------------------------------------------- */
+.outline-type {
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+}
+
+/* ---- dotted desk (the archive, not on the home page for now) ------------ */
+.dots {
+  background-image: radial-gradient(rgba(17, 17, 16, 0.16) 1.1px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+
+/* ---- film strip sprockets ---------------------------------------------- */
+.sprockets {
+  background-image: linear-gradient(90deg, var(--color-paper) 0 10px, transparent 10px 22px);
+  background-size: 22px 100%;
+  opacity: 0.85;
+}
+
+/* ---- the cursor's label ---------------------------------------------------- */
+.cursor-pill {
+  opacity: 0;
+  scale: 0.6;
+  transition: opacity 0.2s ease, scale 0.35s var(--ease-expo);
+}
+.cursor-pill.is-on {
+  opacity: 1;
+  scale: 1;
+}
+
+/* ---- the footer playground ------------------------------------------------ */
+.af {
+  user-select: none;
+  -webkit-user-select: none;
+  isolation: isolate;
+}
+.af canvas {
+  position: relative;
+  z-index: 1;
+  touch-action: pan-y;
+}
+/* a faint scan-line texture over the grid */
+.af::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(244, 244, 241, 0.018) 0 1px, transparent 1px 3px);
+}
+.af-toast {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px 4px 14px;
+  border: 1.5px solid var(--toast-accent, var(--color-accent));
+  border-radius: 999px;
+  background: rgba(15, 15, 14, 0.96);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--toast-accent, var(--color-accent)) 30%, transparent), 0 8px 24px rgba(0, 0, 0, 0.5);
+  color: var(--color-paper);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -150%);
+  transition: transform 280ms var(--ease-expo), opacity 220ms ease;
+}
+.af-toast.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+.af-toast__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0;
+}
+.af-toast__link:hover {
+  color: var(--color-accent);
+}
+.af-toast__star {
+  color: var(--toast-accent, var(--color-accent));
+}
+.af-toast__close {
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+.af-toast__close:hover {
+  color: var(--color-paper);
+}
+.af-banner {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 680px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 320ms ease;
+}
+.af-banner.is-visible {
+  opacity: 1;
+}
+.af-banner__card {
+  padding: 18px 28px;
+  border: 1.5px solid color-mix(in srgb, var(--color-accent) 75%, transparent);
+  border-radius: 10px;
+  background: rgba(15, 15, 14, 0.94);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6), 0 0 34px color-mix(in srgb, var(--color-accent) 18%, transparent);
+  text-align: center;
+  transform: rotateX(18deg) translateY(18px) scale(0.88);
+  transition: transform 420ms var(--ease-expo);
+}
+.af-banner.is-visible .af-banner__card {
+  transform: rotateX(10deg) translateY(0) scale(1);
+}
+.af-banner__eyebrow {
+  margin-bottom: 6px;
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.af-banner__title {
+  color: var(--color-paper);
+  font-size: clamp(18px, 2.6vw, 28px);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 0 var(--color-accent), 0 2px 0 color-mix(in srgb, var(--color-accent) 70%, black), 0 3px 0 color-mix(in srgb, var(--color-accent) 40%, black), 0 4px 10px color-mix(in srgb, var(--color-accent) 40%, transparent);
+}
+.af-banner__sub {
+  margin-top: 7px;
+  color: rgba(244, 244, 241, 0.65);
+  font-family: var(--font-mono);
+  font-size: clamp(11px, 1.4vw, 13px);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+@media (max-width: 720px) {
+  .af-toast {
+    max-width: calc(100% - 20px);
+    font-size: 11px;
+  }
+}
