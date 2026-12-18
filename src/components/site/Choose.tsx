@@ -82,7 +82,7 @@ export function Choose() {
         {/* the side work, one step away from the main work */}
         <button
           type="button"
-          onClick={() => go("/play", "Play")}
+          onClick={() => go("/play", "Extras")}
           className="group inline-flex items-center gap-3 text-[18px] font-[600] tracking-[-0.02em] text-ink/60 transition-colors hover:text-ink md:text-[22px]"
         >
           <span className="grid h-10 w-10 place-items-center rounded-full bg-ink text-accent transition-transform duration-500 group-hover:scale-110">

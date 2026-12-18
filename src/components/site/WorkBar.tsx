@@ -118,20 +118,6 @@ export function WorkBar() {
           })}
         </nav>
 
-        {/* Play: its own small pill, tied to the bar by a short thread */}
-        <span aria-hidden="true" className="h-[2px] w-2.5 bg-ink sm:w-3.5" />
-        <button
-          type="button"
-          onClick={() => !onPlay && go("/play", "Play")}
-          aria-current={onPlay ? "page" : undefined}
-          className="label relative flex h-9 items-center gap-1.5 rounded-full bg-ink px-3 text-paper shadow-[0_10px_30px_-12px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:text-paper"
-        >
-          {onPlay ? <motion.span layoutId="workbar-play" className="grain-fill absolute inset-[3px] rounded-full" /> : null}
-          <svg viewBox="0 0 24 24" className={cn("relative h-3 w-3", onPlay ? "text-accent-ink" : "text-accent")} fill="currentColor" aria-hidden="true">
-            <path d="M7 4.5v15l12-7.5z" />
-          </svg>
-          <span className={cn("relative", onPlay ? "text-accent-ink" : "text-paper/80")}>Play</span>
-        </button>
         </div>
 
         {/* inside a project: the projects of a group */}

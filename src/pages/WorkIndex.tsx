@@ -24,9 +24,10 @@ export default function WorkIndex() {
     document.title = `${cat === "all" ? "All work" : categoryOf(cat).label} · Siddhesh Nagawade`
   }, [cat])
 
-  const list = cat === "all" ? columns().flat() : inCategory(cat)
+  // ranked: the strongest work comes first, row by row
+  const list = cat === "all" ? PROJECTS : inCategory(cat)
   const title = cat === "all" ? "All work" : categoryOf(cat).label
-  const line = cat === "all" ? "Product design, UX and a game, from research to working prototype." : categoryOf(cat).what
+  const line = cat === "all" ? "Physical products I model and test in CAD, and software I design for the people who use it." : categoryOf(cat).what
 
   return (
     <main className="relative bg-paper">
@@ -47,18 +48,6 @@ export default function WorkIndex() {
       </section>
 
       <section aria-label="Projects" className="relative px-4 pb-[14vh] md:px-[3vw]">
-        {cat === "all" ? (
-          // three columns side by side, one per kind, each with the same width
-          <div className="grid gap-y-10 sm:grid-cols-2 sm:gap-x-[1.8vw] lg:grid-cols-3">
-            {columns().map((col, ci) => (
-              <ul key={ci} className="contents sm:block sm:space-y-10 lg:space-y-12">
-                {col.map((p, i) => (
-                  <Card key={p.slug} p={p} i={i + ci} onOpen={() => go(`/work/${p.slug}`, p.title)} />
-                ))}
-              </ul>
-            ))}
-          </div>
-        ) : (
           <LayoutGroup>
             <motion.ul layout className="grid gap-x-[1.8vw] gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-12">
               <AnimatePresence mode="popLayout">
@@ -68,37 +57,11 @@ export default function WorkIndex() {
               </AnimatePresence>
             </motion.ul>
           </LayoutGroup>
-        )}
       </section>
 
       <Footer compact />
     </main>
   )
-}
-
-/**
- * Everything, one column per kind, so each kind gets the same space: things
- * you can hold on the left, screens and research in the middle, the game on
- * the right. The game column is short, so the rest of the hold pieces follow
- * under it and the three columns end at about the same height.
- */
-function columns(): Project[][] {
-  const used = new Set<string>()
-  const take = (list: Project[]) => {
-    const out = list.filter((p) => !used.has(p.slug))
-    out.forEach((p) => used.add(p.slug))
-    return out
-  }
-  // the rarer kinds are placed first, so a project listed under two kinds
-  // lands where it is needed most
-  const games = take(inCategory("games"))
-  const screens = take(inCategory("digital"))
-  const hold = take(inCategory("product"))
-  const rest = PROJECTS.filter((p) => !used.has(p.slug))
-  const total = games.length + screens.length + hold.length + rest.length
-  const tall = Math.max(Math.ceil(total / 3), screens.length)
-  const holdCol = hold.slice(0, tall)
-  return [holdCol, screens, [...games, ...hold.slice(tall), ...rest]]
 }
 
 /**

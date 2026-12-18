@@ -9,7 +9,11 @@ import { triad } from "./triad.tsx"
 import { bastet } from "./bastet.tsx"
 import { campusDog } from "./campus-dog.tsx"
 import { wildroam } from "./wildroam.tsx"
+import { crinspire } from "./crinspire.tsx"
+import { lineAccurate } from "./line-accurate.tsx"
+import { vaultRun } from "./vault-run.tsx"
+import { sabjiMandi } from "./sabji-mandi.tsx"
 
-export const CASES: Record<string, CaseStudy> = Object.fromEntries([align, shift, umbrella, flexiRack, kireedam, eyeTracking, triad, bastet, campusDog, wildroam].map((c) => [c.slug, c]))
+export const CASES: Record<string, CaseStudy> = Object.fromEntries([align, shift, umbrella, flexiRack, kireedam, eyeTracking, triad, bastet, campusDog, wildroam, crinspire, lineAccurate, vaultRun, sabjiMandi].map((c) => [c.slug, c]))
 
 export const getCase = (slug?: string) => (slug ? CASES[slug] : undefined)

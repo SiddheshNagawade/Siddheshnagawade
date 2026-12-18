@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "framer-motion"
-import { useEffect, useRef, useState } from "react"
+import { Fragment, useEffect, useRef, useState } from "react"
 import type { CaseStudy } from "./types"
 
 const F = "/projects/eye-tracking"
@@ -28,11 +28,11 @@ function Hero() {
       <div className="mx-auto grid max-w-[980px] grid-cols-5 gap-2 md:gap-4">
         {ROW.map((k, i) => (
           <div key={k} className="relative overflow-hidden rounded-[3px] shadow-[0_14px_30px_-10px_rgba(0,0,0,.6)]" style={{ aspectRatio: "480/740" }}>
-            <img src={look(`${k}-clean`)} alt="" className="absolute inset-0 h-full w-full object-cover" />
+            <img src={look(`${k}-clean`)} alt="" className="absolute inset-0 h-full w-full object-contain" />
             <motion.img
               src={look(`${k}-heat`)}
               alt=""
-              className="absolute inset-0 h-full w-full object-cover"
+              className="absolute inset-0 h-full w-full object-contain"
               initial={false}
               animate={{ opacity: seen > i && seen <= ROW.length ? 1 : 0 }}
               transition={{ duration: 0.6 }}
@@ -50,11 +50,11 @@ function Hero() {
 /* ---- your first look: try it before seeing the data ----------------------------- */
 
 const GAME = [
-  { k: "b4", n: "Hysteria", d: "A face in the middle. Eyes landed on it at once, then ran up and down between the face and the title." },
-  { k: "b5", n: "Atomic Habits", d: "No face. People read it like a page, top to bottom, and the round sales sticker got a late glance." },
+  { k: "b4", n: "Hysteria", d: "A face in the middle. It held the eye for 1.80 s, the longest face time of any cover. From the face, the eye kept going back to the title." },
+  { k: "b5", n: "Atomic Habits", d: "No face. The title took most of the looking. Only 6 to 8 of the 13 people ever looked at the round sales sticker." },
   { k: "b6", n: "Fairy Tale", d: "No face, but a name readers know. Stephen King drew more author time than any other cover." },
-  { k: "b7", n: "A Flicker in the Dark", d: "No face. The big title took the eye straight down the middle." },
-  { k: "b8", n: "Wrong Place Wrong Time", d: "No clear anchor, and the most scattered heat map of all eight." },
+  { k: "b7", n: "A Flicker in the Dark", d: "No face and no famous name. All 13 people looked at the title. Only 6 ever looked at the author's name." },
+  { k: "b8", n: "Wrong Place Wrong Time", d: "No face, no famous name, no sticker. With nothing to compete, the title held the eye for 1.97 s, longer than on any other cover." },
 ]
 
 function FirstLook() {
@@ -79,12 +79,12 @@ function FirstLook() {
           }}
           aria-label={`Click where your eye went first on ${g.n}`}
         >
-          <img src={look(`${g.k}-clean`)} alt={`Cover of ${g.n}`} className="absolute inset-0 h-full w-full object-cover" />
+          <img src={look(`${g.k}-clean`)} alt={`Cover of ${g.n}`} className="absolute inset-0 h-full w-full object-contain" />
           <motion.img
             key={g.k}
             src={look(`${g.k}-heat`)}
             alt={`Heat map of where participants looked on ${g.n}`}
-            className="absolute inset-0 h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-contain"
             initial={{ opacity: 0 }}
             animate={{ opacity: dot ? 1 : 0 }}
             transition={{ duration: 0.8, delay: dot ? 0.3 : 0 }}
@@ -301,19 +301,240 @@ function Share() {
   )
 }
 
+/* ---- the eight covers: every mix of the three cues ------------------------------ */
+
+const COVERS = [
+  { k: "b1", n: "The Alchemist", f: 1, l: 1, a: 1 },
+  { k: "b2", n: "Harry Potter", f: 1, l: 0, a: 1 },
+  { k: "b3", n: "Where the Crawdads Sing", f: 1, l: 1, a: 0 },
+  { k: "b4", n: "Hysteria", f: 1, l: 0, a: 0 },
+  { k: "b5", n: "Atomic Habits", f: 0, l: 1, a: 1 },
+  { k: "b6", n: "Fairy Tale", f: 0, l: 0, a: 1 },
+  { k: "b7", n: "A Flicker in the Dark", f: 0, l: 1, a: 0 },
+  { k: "b8", n: "Wrong Place Wrong Time", f: 0, l: 0, a: 0 },
+] as const
+
+const CUE_KEYS = [
+  { k: "f", n: "Face" },
+  { k: "l", n: "Bestseller label" },
+  { k: "a", n: "Famous author" },
+] as const
+
+function EightCovers() {
+  const [cue, setCue] = useState<"f" | "l" | "a" | null>("f")
+  const name = CUE_KEYS.find((c) => c.k === cue)?.n.toLowerCase()
+  return (
+    <div className="w-full">
+      <div className="flex flex-wrap gap-2">
+        {CUE_KEYS.map((c) => (
+          <button
+            key={c.k}
+            type="button"
+            onClick={() => setCue(cue === c.k ? null : c.k)}
+            className="rounded-full border px-4 py-1.5 text-[14px] font-[600] transition-colors"
+            style={{ borderColor: BROWN, background: cue === c.k ? BROWN : "transparent", color: cue === c.k ? CREAM : BROWN }}
+          >
+            {c.n}
+          </button>
+        ))}
+      </div>
+      <div className="mt-5 grid grid-cols-4 gap-2 md:gap-3">
+        {COVERS.map((c) => {
+          const on = !cue || c[cue] === 1
+          return (
+            <div key={c.k} className="transition-opacity duration-300" style={{ opacity: on ? 1 : 0.22 }}>
+              <img src={look(`${c.k}-clean`)} alt={`Cover of ${c.n}`} className="block aspect-[188/292] w-full rounded-[3px] object-contain shadow-[0_10px_24px_-12px_rgba(0,0,0,.5)]" />
+              <p className="mt-1.5 text-[11px] leading-tight opacity-70 md:text-[12px]">{c.n}</p>
+            </div>
+          )
+        })}
+      </div>
+      <p className="mt-4 min-h-[44px] text-[15px] leading-snug opacity-80">
+        {cue
+          ? `4 of the 8 covers have a ${name}. The other 4 are the same mix without it, so a difference between the two halves points to the ${name}.`
+          : "Pick a cue to see which covers carry it."}
+      </p>
+    </div>
+  )
+}
+
+/* ---- the four areas on every cover ------------------------------------------------ */
+
+function Areas() {
+  const A = [
+    { k: "title", n: "Title" },
+    { k: "face", n: "Face" },
+    { k: "author", n: "Author name" },
+    { k: "label", n: "Bestseller label" },
+  ] as const
+  return (
+    <div className="flex w-full items-start gap-5 md:gap-8">
+      <img src={ph("p05-09")} alt="The Alchemist with its four areas of interest drawn in Tobii Pro Lab" className="block w-[46%] max-w-[300px] rounded-[3px] shadow-[0_16px_34px_-16px_rgba(0,0,0,.5)]" />
+      <div className="pt-1">
+        <p className="text-[12px] uppercase tracking-[0.12em] opacity-60">Areas of interest</p>
+        <ul className="mt-3 space-y-2.5">
+          {A.map((a) => (
+            <li key={a.k} className="flex items-center gap-2.5 text-[15px]">
+              <span className="h-3.5 w-3.5 shrink-0 rounded-[3px]" style={{ background: AOI[a.k] }} />
+              {a.n}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4 max-w-[30ch] text-[13px] leading-snug opacity-60">Drawn by hand in Tobii Pro Lab on all 8 covers. Each area keeps its colour in every chart below.</p>
+      </div>
+    </div>
+  )
+}
+
+/* ---- was each cue even seen ------------------------------------------------------- */
+
+type Cell = number | number[] | null
+const SEEN: { k: string; n: string; v: [Cell, Cell, Cell, Cell] }[] = [
+  { k: "b1", n: "The Alchemist", v: [13, 13, 7, 6] },
+  { k: "b2", n: "Harry Potter", v: [13, 11, 8, null] },
+  { k: "b3", n: "Crawdads", v: [12, 13, 7, [6, 10]] },
+  { k: "b4", n: "Hysteria", v: [13, 13, 11, null] },
+  { k: "b5", n: "Atomic Habits", v: [13, null, 11, [6, 8]] },
+  { k: "b6", n: "Fairy Tale", v: [13, null, 13, null] },
+  { k: "b7", n: "A Flicker in the Dark", v: [13, null, 6, 9] },
+  { k: "b8", n: "Wrong Place Wrong Time", v: [13, null, 12, null] },
+]
+const SEEN_COLS = [
+  { k: "title", n: "Title" },
+  { k: "face", n: "Face" },
+  { k: "author", n: "Author" },
+  { k: "label", n: "Label" },
+] as const
+
+function Seen() {
+  const [col, setCol] = useState<number | null>(null)
+  return (
+    <div className="w-full">
+      <div className="grid grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))] items-end gap-x-2 gap-y-2 md:gap-x-3">
+        <span />
+        {SEEN_COLS.map((c, i) => (
+          <button
+            key={c.k}
+            type="button"
+            onClick={() => setCol(col === i ? null : i)}
+            className="flex items-center gap-1.5 text-left text-[12px] font-[600] md:text-[13px]"
+            style={{ opacity: col === null || col === i ? 1 : 0.4 }}
+          >
+            <span className="h-2.5 w-2.5 shrink-0 rounded-[2px]" style={{ background: AOI[c.k] }} />
+            {c.n}
+          </button>
+        ))}
+        {SEEN.map((r) => (
+          <Fragment key={r.k}>
+            <div className="flex min-w-0 items-center gap-2">
+              <img src={look(`${r.k}-clean`)} alt="" className="h-9 w-6 shrink-0 rounded-[2px] object-cover" />
+              <span className="truncate text-[12px] md:text-[13px]">{r.n}</span>
+            </div>
+            {r.v.map((v, i) => {
+              const parts = v === null ? [] : Array.isArray(v) ? v : [v]
+              return (
+                <div key={i} className="transition-opacity duration-300" style={{ opacity: col === null || col === i ? 1 : 0.25 }}>
+                  {parts.length ? (
+                    <>
+                      <p className="text-[17px] leading-none tabular-nums md:text-[20px]" style={{ fontFamily: SERIF }}>
+                        {parts.join(" and ")}
+                      </p>
+                      {parts.map((n, j) => (
+                        <div key={j} className="mt-1 h-[5px] w-full overflow-hidden rounded-full bg-black/10">
+                          <motion.div
+                            className="h-full rounded-full"
+                            style={{ background: AOI[SEEN_COLS[i].k] }}
+                            initial={{ width: 0 }}
+                            whileInView={{ width: `${(n / 13) * 100}%` }}
+                            viewport={{ once: true }}
+                            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+                          />
+                        </div>
+                      ))}
+                    </>
+                  ) : (
+                    <p className="text-[13px] opacity-30">none</p>
+                  )}
+                </div>
+              )
+            })}
+          </Fragment>
+        ))}
+      </div>
+      <p className="mt-4 text-[12px] opacity-50">People out of 13 who looked at each area at least once. Two covers carry two separate labels. Tap a column to focus on it.</p>
+    </div>
+  )
+}
+
+/* ---- follow the gaze: every look on the four face covers -------------------------- */
+
+const PATHS = [
+  { k: "b1", n: "The Alchemist", m: 19, of: 26 },
+  { k: "b2", n: "Harry Potter", m: 10, of: 10 },
+  { k: "b3", n: "Where the Crawdads Sing", m: 13, of: 21 },
+  { k: "b4", n: "Hysteria", m: 29, of: 38 },
+]
+
+function Gaze() {
+  const [heat, setHeat] = useState(false)
+  return (
+    <div className="w-full">
+      <div className="flex gap-2">
+        {[
+          { v: false, l: "Every look" },
+          { v: true, l: "Heat map" },
+        ].map((b) => (
+          <button
+            key={b.l}
+            type="button"
+            onClick={() => setHeat(b.v)}
+            className="rounded-full border px-4 py-1.5 text-[14px] font-[600] transition-colors"
+            style={{ borderColor: BROWN, background: heat === b.v ? BROWN : "transparent", color: heat === b.v ? CREAM : BROWN }}
+          >
+            {b.l}
+          </button>
+        ))}
+      </div>
+      <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
+        {PATHS.map((p) => (
+          <div key={p.k}>
+            <div className="relative overflow-hidden rounded-[3px] shadow-[0_14px_30px_-14px_rgba(0,0,0,.5)]" style={{ aspectRatio: "304/467" }}>
+              <img src={look(`${p.k}-path`)} alt={`Every fixation of every participant on ${p.n}`} className="absolute inset-0 h-full w-full object-contain" />
+              <motion.img
+                src={look(`${p.k}-heat`)}
+                alt={`Heat map on ${p.n}`}
+                className="absolute inset-0 h-full w-full object-contain"
+                initial={false}
+                animate={{ opacity: heat ? 1 : 0 }}
+                transition={{ duration: 0.5 }}
+              />
+            </div>
+            <p className="mt-3 text-[28px] leading-none" style={{ fontFamily: SERIF }}>
+              {p.m} of {p.of}
+            </p>
+            <p className="mt-1 text-[13px] leading-snug opacity-70">moves away from the face went to the title</p>
+          </div>
+        ))}
+      </div>
+      <p className="mt-4 text-[12px] opacity-50">Every look of every participant in the 6 seconds, one colour per person. Circle size is how long the look lasted. Drawn from the raw Tobii export.</p>
+    </div>
+  )
+}
+
 /* ---- said vs seen ---------------------------------------------------------------------- */
 
 function SaidSeen() {
   const S = [
-    { img: look("b4-clean"), n: "4 of 10", d: "named Hysteria the cover they noticed fastest. It also had the longest face dwell, 1.80 s." },
-    { img: look("b5-clean"), n: "8 of 10", d: "remembered Atomic Habits, most likely because they already knew the book." },
-    { img: look("b6-clean"), n: "7 of 10", d: "said they noticed the bestseller sticker. Their eyes agreed: they had looked at it for 2.5 s, against 0.3 s for the rest." },
+    { k: "b4", n: "4 of 10", d: "named Hysteria the cover they noticed fastest. It also had the longest face time, 1.80 s." },
+    { k: "b5", n: "8 of 10", d: "remembered Atomic Habits afterwards, most likely because they already knew the book." },
+    { k: "b7", n: "7 of 10", d: "said they noticed a bestseller sticker. Their eyes agreed: 2.5 s on the stickers, against 0.3 s for the rest." },
+    { k: "b2", n: "3 of 10", d: "picked Harry Potter as the book they would buy, the most common pick. Again, most likely because they knew it." },
   ]
   return (
-    <div className="grid w-full gap-6 md:grid-cols-3">
+    <div className="grid w-full gap-x-8 gap-y-7 md:grid-cols-2">
       {S.map((s) => (
-        <div key={s.n} className="flex gap-4">
-          <img src={s.img} alt="" className="h-[120px] w-auto rounded-[3px]" />
+        <div key={s.k} className="flex gap-4">
+          <img src={look(`${s.k}-clean`)} alt="" className="h-[112px] w-auto shrink-0 rounded-[3px] shadow-[0_10px_22px_-12px_rgba(0,0,0,.5)]" />
           <div>
             <p className="text-[34px] leading-none" style={{ fontFamily: SERIF }}>
               {s.n}
@@ -363,35 +584,43 @@ export const eyeTracking: CaseStudy = {
     },
     {
       id: "cues",
-      a: "Three",
-      b: "cues",
+      a: "The",
+      b: "question",
       blocks: [
         {
           t: "text",
           body: [
-            "Covers mix what you see with what others think. We picked the three cues publishers lean on most and asked which of them pulls the eye first and which one holds it.",
+            "Publishers put three things on a cover to stop a browser. We asked which of them pulls the eye first, and which one holds it.",
           ],
         },
         { t: "custom", node: <Cues />, bleed: true },
         {
           t: "text",
           body: [
-            "To keep the cues apart, the 8 covers cover every combination: face or none, sticker or none, famous author or not. So any difference has one cause.",
+            "Each cue had been studied before, but one at a time, and mostly by asking readers what they noticed. Nobody had put all three on one set of covers and watched where the eyes went.",
+            "Our guess going in: **the face would win**, both first and longest.",
           ],
         },
-        { t: "img", src: `${F}/05-stimuli.webp`, alt: "The eight covers, one for each combination of the three cues", size: "wide" },
       ],
     },
     {
       id: "setup",
-      a: "Measuring,",
-      b: "not asking",
+      a: "How we",
+      b: "measured",
       blocks: [
         {
           t: "text",
           body: [
-            "People can't tell you what they looked at first. They remember what they decided, not where their eyes went. An eye tracker records it instead.",
-            "Each of 13 students sat alone about 60 cm from the screen. A cross showed for 2 seconds so every look started from the same point, then a cover for 6 seconds with no task, all 8 in random order so none got an unfair head start.",
+            "To keep the cues apart, we picked 8 real covers that cover every mix: face or none, sticker or none, famous author or not.",
+            "That way each cue sits on exactly half the covers. Try it.",
+          ],
+        },
+        { t: "custom", node: <EightCovers /> },
+        {
+          t: "text",
+          body: [
+            "People can't tell you where they looked first. They remember what they decided. So we used a Tobii eye tracker instead of a survey.",
+            "Each of 13 students sat alone, about 60 cm from the screen. A cross showed for 2 seconds so every look started from the same spot. Then a cover for 6 seconds, with no task, so nobody was hunting for anything. All 8 came in random order, so no cover got the fresh first look every time.",
           ],
         },
         {
@@ -401,18 +630,25 @@ export const eyeTracking: CaseStudy = {
             { src: ph("p12-31"), alt: "Gaze points over The Alchemist in Tobii Pro Lab", caption: "Gaze in Tobii Pro Lab" },
           ],
         },
-        {
-          t: "text",
-          body: ["On every cover we marked four areas: face, title, author name and bestseller label. Every number below is about those four."],
-        },
-        { t: "img", src: ph("p05-09"), alt: "The Alchemist with its four areas of interest marked", size: "small" },
+        { t: "text", body: ["On every cover we marked the same four areas. Every number below is about those four."] },
+        { t: "custom", node: <Areas /> },
       ],
     },
     {
       id: "seconds",
       a: "The first",
       b: "six seconds",
-      blocks: [{ t: "custom", node: <SixSeconds />, bleed: true }],
+      blocks: [
+        { t: "custom", node: <SixSeconds />, bleed: true },
+        {
+          t: "text",
+          body: [
+            "Then a simpler question: did people look at each area at all?",
+            "The title reached almost everyone on every cover. The bestseller label reached about half.",
+          ],
+        },
+        { t: "custom", node: <Seen /> },
+      ],
     },
     {
       id: "held",
@@ -422,7 +658,7 @@ export const eyeTracking: CaseStudy = {
         {
           t: "text",
           body: [
-            "Catching the eye and keeping it turned out to be different jobs. Across all covers the title held the most looking time, with the face close behind.",
+            "Catching the eye and keeping it turned out to be different jobs. Across all covers the title held the most looking time, with the face close behind. The title led on 6 of 8 covers. The face led only on The Alchemist and Hysteria.",
             "Then we took the title out of the sums. The face jumped to half of everything left. Attention behaves like a fixed budget: remove one anchor and the others take its share.",
           ],
         },
@@ -437,17 +673,11 @@ export const eyeTracking: CaseStudy = {
         {
           t: "text",
           body: [
-            "When the eye left a face, it went to the title 71 times out of 95. On these two covers the heat runs from the eyes on the cover straight to the words.",
-            "Psychologists call it gaze cueing. For a designer it's a free arrow: put the face where it leads to the title.",
+            "Our guess was half right. The face didn't hold the eye longest, but it was a way in. When the eye left a face, it went to the title next 71 times out of 95.",
+            "That happened even where the face looks away from the title. On Crawdads and Hysteria the face does look toward it, which may help, but 4 covers are too few to say.",
           ],
         },
-        {
-          t: "row",
-          items: [
-            { src: look("b3-heat"), alt: "Heat map on Where the Crawdads Sing", caption: "Where the Crawdads Sing" },
-            { src: look("b4-heat"), alt: "Heat map on Hysteria", caption: "Hysteria" },
-          ],
-        },
+        { t: "custom", node: <Gaze />, bleed: true },
       ],
     },
     {
@@ -455,7 +685,13 @@ export const eyeTracking: CaseStudy = {
       a: "Said",
       b: "vs seen",
       blocks: [
-        { t: "text", body: ["10 people filled a questionnaire afterwards. Mostly, what they said matched what their eyes did."] },
+        {
+          t: "text",
+          body: [
+            "10 people filled a short questionnaire afterwards. Mostly, what they said matched what their eyes did.",
+            "One gap: on the face covers, 4 said they looked at the title first, 3 said the face and 3 weren't sure.",
+          ],
+        },
         { t: "custom", node: <SaidSeen />, bleed: true },
       ],
     },
@@ -467,16 +703,23 @@ export const eyeTracking: CaseStudy = {
         {
           t: "list",
           items: [
-            "**Give a cover one strong anchor**, a big title or a clear face. The cover with neither got the most scattered looking.",
-            "**Let the title carry the message.** It holds attention longest.",
-            "**Use a face as the way in**, ideally looking toward the title.",
-            "**Don't count on the bestseller sticker.** Half the viewers never reached it. If it matters, put it where the eye already goes.",
-            "**A famous name helps only next to a strong title.** It works through what readers already know.",
+            "**Let the title carry the cover.** All 13 people looked at it on 7 of 8 covers, and it held the eye longest on 6.",
+            "**Use a face as the way in.** From the face, the eye went to the title 71 times out of 95.",
+            "**Don't count on the bestseller sticker.** About half the viewers never looked at it. If it matters, put it where the eye already goes.",
+            "**A famous name works when people know it.** Stephen King's name held the eye for 1.03 s, the most of any author.",
+            "**Every extra cue takes a share.** With no face, name or sticker, Wrong Place Wrong Time's title got 1.97 s, the most of all.",
           ],
         },
         {
+          t: "text",
+          body: [
+            "**If I ran it again,** I'd test with newly designed covers, so nobody already knows the book. I'd start the cross away from where faces sit, so no look begins on a face by accident. And I'd ask people to think aloud, since gaze shows where people looked and says little about what they thought.",
+          ],
+        },
+        { t: "img", src: ph("p15-36"), alt: "A participant looking at The Alchemist on screen while a researcher takes notes beside him", caption: "A session in the lab" },
+        {
           t: "note",
-          text: "13 students from one institute, so these results are a first look, not a rule. Design students also read covers differently from most buyers.",
+          text: "13 students from one institute, so treat these results as a first look. Design students may also read covers differently from most buyers.",
         },
       ],
     },

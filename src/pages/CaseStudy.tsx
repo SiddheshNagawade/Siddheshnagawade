@@ -1,3 +1,4 @@
+import { useLazyVideo } from "@/lib/video"
 import { motion, useScroll, useTransform } from "framer-motion"
 import { useEffect, useRef } from "react"
 import { useParams } from "react-router-dom"
@@ -6,7 +7,7 @@ import { ProjectVisual } from "@/components/site/ProjectVisual"
 import { useGo } from "@/components/site/Transition"
 import { Footer } from "@/components/site/Footer"
 import { PROJECTS, getProject, type Project } from "@/data/projects"
-import { EXPO, useIntroDone } from "@/lib/motion"
+import { EXPO, useIntroDone, useMedia } from "@/lib/motion"
 import { getCase } from "@/data/cases"
 import type { CaseStudy as Case, Chapter as CaseChapter } from "@/data/cases/types"
 import { BlockView, MotionCtx, ZoomProvider } from "@/components/site/case/Blocks"
@@ -203,7 +204,7 @@ function CaseHero({ k }: { k: Case }) {
     <motion.div initial={{ opacity: 0, y: 80 }} animate={ready ? { opacity: 1, y: 0 } : undefined} transition={{ duration: 1.3, ease: EXPO, delay: 0.35 }}>
       <div className="overflow-hidden rounded-[1.6rem] bg-night p-2 md:p-3">
         {k.hero.video ? (
-          <video src={k.hero.video} poster={k.hero.src} autoPlay muted loop playsInline className="block w-full rounded-[1.1rem]" style={{ aspectRatio: k.hero.ratio }} />
+          <HeroVideo src={k.hero.video} poster={k.hero.src} className="block w-full rounded-[1.1rem]" style={{ aspectRatio: k.hero.ratio }} />
         ) : (
           <img src={k.hero.src} alt={k.hero.alt} className="block w-full rounded-[1.1rem]" />
         )}
@@ -255,8 +256,10 @@ export default function CaseStudy() {
   }, [ready, p.slug])
 
   const { scrollYProgress: heroP } = useScroll({ target: heroRef, offset: ["start start", "end start"] })
-  const coverY = useTransform(heroP, [0, 1], [0, 140])
-  const coverR = useTransform(heroP, [0, 1], [-2, 4])
+  // on phones the cover sits right above the facts, so it stays still there
+  const wide = useMedia("(min-width: 768px)")
+  const coverY = useTransform(heroP, [0, 1], wide ? [0, 140] : [0, 0])
+  const coverR = useTransform(heroP, [0, 1], wide ? [-2, 4] : [0, 0])
 
   // short names get a word per line; long titles are packed into a few lines
   // and set smaller, so the hero doesn't push everything below the fold
@@ -272,6 +275,9 @@ export default function CaseStudy() {
     return lines
   })()
   const long = p.title.split(" ").length > 2
+  // on phones, size the name so its longest line still fits the screen
+  const longest = Math.max(...words.map((w) => w.length))
+  const phoneVw = long ? 12 : Math.min(17, Math.floor(72 / (longest * 0.58)))
 
   return (
     <main className={cn("case-body relative bg-paper [--k:0.4] md:[--k:1]", false)} style={skinVars(k?.skin)}>
@@ -293,8 +299,8 @@ export default function CaseStudy() {
         </motion.p>
 
         <h1
-          className={cn("case-display relative z-10 mt-6 leading-[0.82]", long ? "text-[12vw] md:text-[6.6vw]" : "text-[17vw] md:text-[13vw]", k?.skin?.upper && "uppercase")}
-          style={{ fontWeight: k?.skin?.titleWeight ?? 780, letterSpacing: k?.skin?.titleTracking ?? "-0.075em" }}
+          className={cn("case-display relative z-10 mt-6 leading-[0.82]", long ? "text-[length:var(--ts)] md:text-[6.6vw]" : "text-[length:var(--ts)] md:text-[13vw]", k?.skin?.upper && "uppercase")}
+          style={{ ["--ts" as string]: `${phoneVw}vw`, fontWeight: k?.skin?.titleWeight ?? 780, letterSpacing: k?.skin?.titleTracking ?? "-0.075em" }}
         >
           {words.map((w, i) => (
             <span key={i} className="block overflow-hidden pb-[0.04em]" style={{ marginLeft: i ? (long ? `${i * 4}vw` : "14vw") : 0 }}>
@@ -380,8 +386,12 @@ export default function CaseStudy() {
           </span>
         </button>
         <div className="mt-12 flex flex-wrap items-center gap-x-10 gap-y-3">
-          <button type="button" onClick={() => go(`/work/${prev.slug}`, prev.title)} className="roll-host label text-ink/60 hover:text-ink">
-            <RollText text={`← ${prev.hook}`} />
+          <button type="button" onClick={() => go(`/work/${prev.slug}`, prev.title)} className="roll-host label text-left text-ink/60 hover:text-ink">
+            {/* the rolling letters can't wrap, so phones get plain text that can */}
+            <span className="md:hidden">{`← ${prev.hook}`}</span>
+            <span className="hidden md:inline">
+              <RollText text={`← ${prev.hook}`} />
+            </span>
           </button>
           <button type="button" onClick={() => go("/work", "All work")} className="roll-host label text-ink/60 hover:text-ink">
             <RollText text="All work" />
@@ -392,4 +402,10 @@ export default function CaseStudy() {
       <Footer compact />
     </main>
   )
+}
+
+function HeroVideo({ src, poster, className, style }: { src: string; poster?: string; className?: string; style?: CSSProperties }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  const near = useLazyVideo(ref, { margin: "200px" })
+  return <video ref={ref} src={near ? src : undefined} poster={poster} muted loop playsInline preload="auto" className={className} style={style} />
 }

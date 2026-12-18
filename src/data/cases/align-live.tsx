@@ -1,5 +1,6 @@
+import { useLazyVideo } from "@/lib/video"
 import { AnimatePresence, motion } from "framer-motion"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { EXPO } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
@@ -11,7 +12,7 @@ const AZURE = "#0794FF"
 const SKY = "#BDDDFF"
 const YELLOW = "#FFD265"
 const CREAM = "#FFFBF3"
-const CORAL = "#E9785A"
+const CORAL = "#B8530A" // Align's own warning colour (ember)
 
 const buzz = () => {
   try {
@@ -46,7 +47,7 @@ export function RepairChain() {
                 variants={broken ? { off: { rotate: 0 }, on: { rotate: [0, 0, -6], y: [0, 0, 6] } } : undefined}
                 transition={broken ? { duration: 1.6, times: [0, 0.6, 1], delay: 0.9 } : undefined}
               />
-              <p className={cn("mt-3 text-center text-[11px] font-[600] md:text-[15px]", broken && "text-[#E9785A]")}>{s}</p>
+              <p className={cn("mt-3 text-center text-[11px] font-[600] md:text-[15px]", broken && "text-[#B8530A]")}>{s}</p>
             </motion.div>
           )
         })}
@@ -57,7 +58,7 @@ export function RepairChain() {
             key={w}
             variants={{ off: { opacity: 0, y: -10 }, on: { opacity: 1, y: 0 } }}
             transition={{ duration: 0.6, ease: EXPO, delay: 1.5 + i * 0.1 }}
-            className="rounded-2xl border border-[#E9785A]/40 bg-white/70 px-4 py-3 text-[13px] leading-snug md:text-[14px]"
+            className="rounded-2xl border border-[#B8530A]/40 bg-white/70 px-4 py-3 text-[13px] leading-snug md:text-[14px]"
           >
             {w}
           </motion.p>
@@ -146,7 +147,7 @@ export function Market() {
             variants={{ off: { scale: 0 }, on: { scale: 1 } }}
             transition={{ type: "spring", stiffness: 300, damping: 14, delay: 0.6 + i * 0.08 }}
             className="grid h-8 w-8 place-items-center rounded-full text-[14px] font-[700]"
-            style={{ background: "#FFE3DA", color: CORAL }}
+            style={{ background: "#F6E3D3", color: CORAL }}
           >
             ✕
           </motion.span>
@@ -285,8 +286,8 @@ export function Journey() {
           </button>
         ))}
       </div>
-      <div className="overflow-x-auto rounded-[1.4rem] bg-white/70 ring-1 ring-[#00224E]/10" data-lenis-prevent>
-        <svg viewBox={`0 0 ${W} ${H}`} className="block min-w-[720px]">
+      <div className="hidden rounded-[1.4rem] bg-white/70 ring-1 ring-[#00224E]/10 md:block">
+        <svg viewBox={`0 0 ${W} ${H}`} className="block w-full">
           {LANES.map((l) => (
             <g key={l.id} opacity={lane && lane !== l.id ? 0.35 : 1}>
               <rect x={0} y={ly(l.id) - 30} width={W} height={60} fill={l.c} opacity={0.08} />
@@ -322,7 +323,25 @@ export function Journey() {
           })}
         </svg>
       </div>
-      <p className="mt-2 text-[12px] opacity-55 md:hidden">Swipe to see the whole journey</p>
+      {/* on a phone the ten stages read top to bottom, each in its owner's colour */}
+      <ol className="grid gap-1.5 md:hidden">
+        {STAGES.map((s, i) => {
+          const l = LANES.find((x) => x.id === s.lane)!
+          return (
+            <motion.li
+              key={s.n}
+              animate={{ opacity: lane && lane !== s.lane ? 0.3 : 1 }}
+              className="flex items-center gap-3 rounded-2xl bg-white/70 px-3 py-2 ring-1 ring-[#00224E]/10"
+            >
+              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-[12px] font-[700]" style={{ background: l.c, color: s.lane === "student" ? NAVY : "#fff" }}>
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <span className="text-[15px] font-[600]">{s.n}</span>
+              <span className="label ml-auto opacity-55">{l.n}</span>
+            </motion.li>
+          )
+        })}
+      </ol>
     </div>
   )
 }
@@ -425,17 +444,17 @@ export function TypeLive() {
 
 /* ---- 9. testing: what they said, what we changed, see it ------------------- */
 
-export function Fixes({ slide }: { slide: (n: string) => string }) {
+export function Fixes() {
   const list = [
-    { who: "Student", said: "One problem only, no room for details. And no way home from the progress page.", did: "Several problems in their own words, and a home button on every request.", img: "46" },
-    { who: "Student", said: "A half hour slot was too narrow.", did: "Several slots, so the technician can pick one that fits. Hostel and room now come from a list.", img: "47" },
-    { who: "Technician", said: "Hard to move between screens, and no idea what the problem looks like.", did: "A bottom bar on every screen, and the student's photo on the job.", img: "48" },
-    { who: "Supervisor", said: "The forecast took long to read.", did: "The note is gone and there's a back button.", img: "49" },
-    { who: "Supervisor", said: "Stuck on the blocked jobs page.", did: "One tap back.", img: "50" },
+    { who: "Student", said: "One problem only, no room for details. And no way home from the progress page.", did: "Several problems in their own words, and a home button on every request.", img: "fix-1" },
+    { who: "Student", said: "A half hour slot was too narrow. And “Let them in” confused everyone.", did: "Several slots, so the technician can pick one that fits. “Let them in” is gone.", img: "fix-2" },
+    { who: "Technician", said: "Hard to move between screens, and no idea what the problem looks like.", did: "A bottom bar on every screen, and the student's photo on the job.", img: "fix-3" },
+    { who: "Supervisor", said: "The forecast took long to read.", did: "The note is gone and there's a back button.", img: "fix-4" },
+    { who: "Supervisor", said: "Stuck on the blocked jobs page.", did: "One tap back.", img: "fix-5" },
   ]
   const [on, setOn] = useState(0)
   return (
-    <div className="grid w-full gap-5 md:grid-cols-[0.9fr_1.4fr] md:gap-8">
+    <div className="grid w-full items-start gap-5 md:grid-cols-[0.8fr_1.5fr] md:gap-10">
       <div className="flex flex-col">
         {list.map((f, i) => (
           <button
@@ -460,25 +479,19 @@ export function Fixes({ slide }: { slide: (n: string) => string }) {
           </button>
         ))}
       </div>
-      <div className="relative overflow-hidden rounded-[1.4rem] bg-[#E6F1FF] md:sticky md:top-[14vh] md:self-start">
+      <div className="relative grid aspect-[1155/702] place-items-center overflow-hidden rounded-[1.4rem] md:sticky md:top-[14vh]" style={{ background: SKY }}>
         <AnimatePresence mode="wait">
           <motion.img
             key={on}
-            src={slide(list[on].img)}
+            src={`/projects/align/fixes/${list[on].img}.webp`}
             alt={`Before and after: ${list[on].did}`}
-            className="block aspect-[16/7.6] w-full object-cover object-bottom"
+            className="block max-h-full max-w-full object-contain"
             initial={{ opacity: 0, scale: 1.03 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35 }}
           />
         </AnimatePresence>
-        <div className="absolute left-3 top-3 flex gap-1.5">
-          <span className="label rounded-full bg-white/90 px-2 py-0.5">Before</span>
-          <span className="label rounded-full px-2 py-0.5 text-white" style={{ background: ROYAL }}>
-            After
-          </span>
-        </div>
       </div>
     </div>
   )
@@ -496,10 +509,11 @@ export function FoundBuilt() {
   ]
   const [open, setOpen] = useState<number[]>([])
   const all = open.length === rows.length
+  const reveal = () => rows.forEach((_, i) => window.setTimeout(() => setOpen((o) => (o.includes(i) ? o : [...o, i])), 500 + i * 350))
   return (
-    <div className="w-full">
+    <motion.div className="w-full" onViewportEnter={reveal} viewport={{ once: true, amount: 0.5 }}>
       <div className="mb-3 flex items-center justify-between">
-        <p className="label opacity-60">Tap a problem to see the fix</p>
+        <p className="label opacity-60">What we found, and what we built</p>
         <button type="button" className="label underline underline-offset-4" onClick={() => setOpen(all ? [] : rows.map((_, i) => i))}>
           {all ? "Hide all" : "Show all"}
         </button>
@@ -532,6 +546,287 @@ export function FoundBuilt() {
             </button>
           )
         })}
+      </div>
+    </motion.div>
+  )
+}
+
+/* ---- live captures of the deployed apps ---------------------------------- */
+
+const LIVE = "/projects/align/live"
+const live = (n: string) => `${LIVE}/${n}.webp`
+const EMBER = "#B8530A"
+
+type Who = "student" | "technician" | "supervisor"
+const WHO: Record<Who, { c: string; ink: string; label: string }> = {
+  student: { c: YELLOW, ink: NAVY, label: "Student" },
+  technician: { c: AZURE, ink: "#fff", label: "Technician" },
+  supervisor: { c: ROYAL, ink: "#fff", label: "Supervisor" },
+}
+
+function Tag({ who }: { who: Who }) {
+  const w = WHO[who]
+  return (
+    <span className="label inline-block rounded-full px-2.5 py-1 text-[10px]" style={{ background: w.c, color: w.ink }}>
+      {w.label}
+    </span>
+  )
+}
+
+function Shot({ who, src, alt, full }: { who: Who; src: string; alt: string; full?: boolean }) {
+  const wide = who === "supervisor"
+  return (
+    <figure className={cn("flex flex-col gap-2", wide || full ? "w-full" : "w-[46%] md:w-[30%]")}>
+      <Tag who={who} />
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        className={cn("block w-full", wide ? "rounded-[0.8rem]" : "rounded-[1.4rem]")}
+        style={{ boxShadow: `0 0 0 2.5px ${NAVY}` }}
+      />
+    </figure>
+  )
+}
+
+/** The closing code, as each of the three people sees it. */
+export function ThreeSides() {
+  const [on, setOn] = useState<Who>("student")
+  const sides: { who: Who; src: string; alt: string; say: string }[] = [
+    { who: "student", src: live("student-code"), alt: "Student app showing a four digit closing code", say: "The student sees four digits. Bob asks if the fan is spinning. They give the code only when they're happy." },
+    { who: "technician", src: live("technician-code"), alt: "Technician app keypad asking for the student's code, in Hindi", say: "Ravi asks for the code and types it on a big keypad. Only those four digits close the job. No code? He can close with a photo." },
+    { who: "supervisor", src: live("supervisor-closure"), alt: "Supervisor closure review with before and after photos of a fan", say: "Meera sees three ticks: closed with the code, student said fixed, after photo attached. Supervisors asked for this because jobs were closed over the phone." },
+  ]
+  const cur = sides.find((s) => s.who === on)!
+  return (
+    <div className="grid items-start gap-6 md:grid-cols-[0.8fr_1.2fr] md:gap-10">
+      <div className="flex flex-col gap-3">
+        {sides.map((s) => (
+          <button
+            key={s.who}
+            onClick={() => {
+              buzz()
+              setOn(s.who)
+            }}
+            className="rounded-2xl px-4 py-3 text-left transition-colors"
+            style={{ background: on === s.who ? WHO[s.who].c : "transparent", color: on === s.who ? WHO[s.who].ink : NAVY, boxShadow: `0 0 0 2px ${NAVY}` }}
+          >
+            <span className="text-[15px] font-[650] md:text-[17px]">{WHO[s.who].label}</span>
+          </button>
+        ))}
+        <AnimatePresence mode="wait">
+          <motion.p
+            key={on}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.3, ease: EXPO }}
+            className="mt-2 text-[15px] leading-relaxed md:text-[17px]"
+          >
+            {cur.say}
+          </motion.p>
+        </AnimatePresence>
+      </div>
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={on}
+          initial={{ opacity: 0, scale: 0.97 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.97 }}
+          transition={{ duration: 0.35, ease: EXPO }}
+          className="flex justify-center"
+        >
+          <div className={on === "supervisor" ? "w-full" : "w-[62%] md:w-[44%]"}>
+            <Shot full who={cur.who} src={cur.src} alt={cur.alt} />
+          </div>
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  )
+}
+
+/** Each thing we heard in research, and the screen that answers it. */
+export function GoesWrong() {
+  const cases: { k: string; heard: string; did: string; shots: { who: Who; n: string; alt: string }[] }[] = [
+    {
+      k: "Locked door",
+      heard: "Technicians said locked rooms are their biggest problem.",
+      did: "Ravi taps “Can't get in?” and picks door locked or nobody here. The student gets a sticky note saying when he came, and books again. When booking, a student can let the warden open the room.",
+      shots: [
+        { who: "technician", n: "technician-cant", alt: "Technician app: can't get in, door locked or nobody here" },
+        { who: "student", n: "student-missed", alt: "Student app: missed visit note with a rebook button" },
+      ],
+    },
+    {
+      k: "Missed visit",
+      heard: "Students said the technician comes during class.",
+      did: "The student picks free hours before the visit is planned. If a visit is still missed twice, the next slot gets fixed so it can't drift again.",
+      shots: [
+        { who: "student", n: "student-slot", alt: "Student app: picking free time slots" },
+        { who: "technician", n: "technician-nobody", alt: "Technician app: nobody here, notice left" },
+      ],
+    },
+    {
+      k: "Wrong code",
+      heard: "Supervisors said jobs get closed over the phone.",
+      did: "A wrong code tells the student two tries are left. The technician sees the same in Hindi. Nobody can close a job by guessing.",
+      shots: [
+        { who: "student", n: "student-wrong", alt: "Student app: that code didn't match, two tries left" },
+        { who: "technician", n: "technician-code", alt: "Technician app: code keypad with try again" },
+      ],
+    },
+    {
+      k: "No code",
+      heard: "Sometimes the student just isn't there at the end.",
+      did: "The technician closes with a photo instead. That job goes to the supervisor to check, so the shortcut leaves a trace.",
+      shots: [
+        { who: "technician", n: "technician-photo", alt: "Technician app: close with a photo" },
+        { who: "supervisor", n: "supervisor-closure", alt: "Supervisor closure review with before and after photos" },
+      ],
+    },
+    {
+      k: "Part missing",
+      heard: "Second trips happen daily because the right part wasn't packed.",
+      did: "Each morning the technician ticks what's missing from the bag and the store is told. If a job needs a part, he sees if it's in stock and reserves it. The student sees “Waiting for a part”.",
+      shots: [
+        { who: "technician", n: "technician-bag", alt: "Technician app: morning bag checklist" },
+        { who: "technician", n: "technician-reserved", alt: "Technician app: part reserved, collect at the gate" },
+        { who: "student", n: "student-part", alt: "Student app: waiting for a part" },
+      ],
+    },
+    {
+      k: "Disagreement",
+      heard: "The portal and the paper register never matched.",
+      did: "If a student says it isn't fixed, it goes to the supervisor, not the technician. She sees both photos side by side, with the time each one came in.",
+      shots: [{ who: "supervisor", n: "supervisor-disputeOne", alt: "Supervisor dispute with both photos side by side" }],
+    },
+    {
+      k: "Breaks again",
+      heard: "Some fixtures came back again and again.",
+      did: "A reopened job shows the technician what was done last time. The supervisor sees fixtures that keep breaking and is asked if one is worth replacing.",
+      shots: [
+        { who: "technician", n: "technician-reopen", alt: "Technician app: reopened job showing the last repair" },
+        { who: "supervisor", n: "supervisor-fixtureOne", alt: "Supervisor: one fixture's repair history" },
+      ],
+    },
+    {
+      k: "No signal",
+      heard: "Network is patchy in some blocks.",
+      did: "Reports save on the phone and send themselves later. The technician's offline page is in Hindi.",
+      shots: [
+        { who: "student", n: "student-offline", alt: "Student app offline banner" },
+        { who: "technician", n: "technician-offline", alt: "Technician app offline page in Hindi" },
+      ],
+    },
+  ]
+  const [i, setI] = useState(0)
+  const c = cases[i]
+  return (
+    <div className="grid items-start gap-6 md:grid-cols-[0.75fr_1.25fr] md:gap-10">
+      <div>
+        <div className="flex flex-wrap gap-2">
+          {cases.map((x, j) => (
+            <button
+              key={x.k}
+              onClick={() => {
+                buzz()
+                setI(j)
+              }}
+              className="rounded-full px-3.5 py-1.5 text-[13px] font-[600] md:text-[14px]"
+              style={{ background: i === j ? EMBER : CREAM, color: i === j ? CREAM : NAVY, boxShadow: `0 0 0 2px ${i === j ? EMBER : NAVY}` }}
+            >
+              {x.k}
+            </button>
+          ))}
+        </div>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={c.k}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.3, ease: EXPO }}
+            className="mt-6"
+          >
+            <p className="label text-[11px]" style={{ color: EMBER }}>We heard</p>
+            <p className="mt-1 text-[17px] font-[600] leading-snug md:text-[20px]">{c.heard}</p>
+            <p className="label mt-5 text-[11px] opacity-60">So the app</p>
+            <p className="mt-1 text-[15px] leading-relaxed md:text-[17px]">{c.did}</p>
+          </motion.div>
+        </AnimatePresence>
+      </div>
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={c.k}
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.4, ease: EXPO }}
+          className="flex flex-wrap items-start justify-center gap-4"
+        >
+          {c.shots.map((s) => (
+            <Shot key={s.n} who={s.who} src={live(s.n)} alt={s.alt} />
+          ))}
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  )
+}
+
+/** A short screen recording of the live app, trimmed to the moment that matters. Loops silently. */
+export function Clip({ src, alt, className, wide }: { src: string; alt: string; className?: string; wide?: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null)
+  const near = useLazyVideo(ref)
+  return (
+    <video
+      ref={ref}
+      src={near ? src : undefined}
+      poster={src.replace(/\.mp4$/, ".webp")}
+      aria-label={alt}
+      muted
+      loop
+      playsInline
+      preload="auto"
+      className={cn("block w-full", wide ? "aspect-[8/5] rounded-[0.8rem]" : "aspect-[646/1400] rounded-[1.4rem]", className)}
+      style={{ boxShadow: `0 0 0 2.5px ${NAVY}` }}
+    />
+  )
+}
+
+/** Bob peeking up on the student home, with the things he says across the apps. */
+export function BobLines() {
+  const lines: { t: string; who: Who }[] = [
+    { t: "Tap whatever broke.", who: "student" },
+    { t: "Booked!", who: "student" },
+    { t: "Hmm, not that one.", who: "student" },
+    { t: "You were out.", who: "student" },
+    { t: "The supervisor has it.", who: "student" },
+    { t: "नमस्ते रवि!", who: "technician" },
+    { t: "बढ़िया फ़ोटो!", who: "technician" },
+    { t: "Hi Meera!", who: "supervisor" },
+    { t: "Merged into one job.", who: "supervisor" },
+    { t: "Tuesday is lighter now.", who: "supervisor" },
+    { t: "Settled.", who: "supervisor" },
+  ]
+  return (
+    <div className="grid items-center gap-6 md:grid-cols-[0.9fr_1.1fr] md:gap-8">
+      <div className="mx-auto w-[60%] md:w-full">
+        <Clip src="/projects/align/motion/student-home-bob-peek.mp4" alt="Bob peeks up on the student home screen and says tap whatever broke" />
+      </div>
+      <div className="flex flex-wrap gap-2.5">
+        {lines.map((l, i) => (
+          <motion.span
+            key={l.t}
+            initial={{ opacity: 0, scale: 0.6 }}
+            whileInView={{ opacity: 1, scale: 1 }}
+            viewport={{ once: true }}
+            transition={{ type: "spring", stiffness: 260, damping: 16, delay: i * 0.05 }}
+            className="rounded-2xl rounded-bl-none px-3.5 py-2 text-[14px] font-[600] md:text-[16px]"
+            style={{ background: WHO[l.who].c, color: WHO[l.who].ink }}
+          >
+            {l.t}
+          </motion.span>
+        ))}
       </div>
     </div>
   )

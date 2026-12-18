@@ -2,11 +2,11 @@ import { motion, useScroll, useTransform } from "framer-motion"
 import { useRef } from "react"
 import type { CaseStudy } from "./types"
 import { EXPO } from "@/lib/motion"
-import { Bhawans, Fixes, FoundBuilt, Journey, Market, Records, RepairBars, RepairChain, SmallThings, TypeLive } from "./align-live"
+import { BobLines, Bhawans, Clip, Fixes, FoundBuilt, GoesWrong, Journey, Market, Records, RepairBars, RepairChain, SmallThings, ThreeSides, TypeLive } from "./align-live"
 
 const A = "/projects/align"
 const s = (n: string) => `${A}/slides/slide-${n}.webp`
-const sc = (n: string) => `${A}/screens/${n}.webp`
+const lv = (n: string) => `${A}/live/${n}.webp`
 
 /* ---- made for Align: three apps in their own colours, Bob keeping watch --- */
 
@@ -16,9 +16,9 @@ function AlignHero() {
   const up = useTransform(scrollYProgress, [0, 1], [60, -60])
   const down = useTransform(scrollYProgress, [0, 1], [-30, 50])
   const lanes = [
-    { c: "#FFD265", ink: "#00224E", who: "Student", src: sc("student-whats-wrong"), r: -6 },
-    { c: "#0794FF", ink: "#fff", who: "Technician · हिंदी", src: sc("technician-job"), r: 0 },
-    { c: "#0E2DD2", ink: "#fff", who: "Supervisor", src: sc("supervisor-desk"), r: 5, wide: true },
+    { c: "#FFD265", ink: "#00224E", who: "Student", src: lv("student-whatswrong"), r: -6 },
+    { c: "#0794FF", ink: "#fff", who: "Technician · हिंदी", src: lv("technician-job"), r: 0 },
+    { c: "#0E2DD2", ink: "#fff", who: "Supervisor", src: lv("supervisor-desk"), r: 5, wide: true },
   ]
   return (
     <div ref={ref} className="relative overflow-hidden rounded-[2.2rem] bg-[#00224E] px-[5%] pb-[16%] pt-[7%]">
@@ -116,7 +116,14 @@ export const align: CaseStudy = {
           ],
         },
         { t: "custom", node: <RepairChain /> },
-        { t: "quote", text: "How might we plan repairs around people's day?" },
+        {
+          t: "custom",
+          node: (
+            <p className="f-wide max-w-[20em] text-[8vw] font-[300] leading-[1.05] tracking-[-0.04em] md:ml-[12%] md:text-[min(3vw,40px)]">
+              “How might we plan repairs around people's day?”
+            </p>
+          ),
+        },
       ],
     },
     {
@@ -126,17 +133,14 @@ export const align: CaseStudy = {
       blocks: [
         {
           t: "text",
-          body: [
-            "We drew the repair as a comic before designing anything. It showed what a flowchart hides: most of the time goes into people waiting for each other. Then we followed one student, Siddhi, and drew her mood through four phases.",
-          ],
+          body: ["We drew one repair as a comic before designing anything. Most of the panels are people waiting for each other: a missed call in class, a register, a second visit."],
         },
+        { t: "img", src: `${A}/research/comic.webp`, alt: "Hand drawn comic of a student reporting a broken fan and waiting for the technician", caption: "Task analysis, drawn as a comic" },
         {
-          t: "row",
-          items: [
-            { src: s("12"), alt: "Task analysis drawn as a hand drawn comic", caption: "Task analysis as a comic" },
-            { src: s("14"), alt: "Hand drawn mood curve of a student waiting for a repair", caption: "Her mood drops at every wait" },
-          ],
+          t: "text",
+          body: ["Then we followed one student, Siddhi, and drew her mood. It drops at every wait and peaks when the technician finally explains the work."],
         },
+        { t: "img", src: `${A}/research/mood.webp`, alt: "Hand drawn curve of a student's mood from reporting a problem to the repair", caption: "Her mood through one repair" },
         { t: "text", body: ["Each Bhawan runs its own system, so moving complaints online alone wouldn't help. Some already were."] },
         { t: "custom", node: <Bhawans /> },
         { t: "text", body: ["We also looked at six existing systems. Each one records and routes complaints well. None plans the visit."] },
@@ -216,6 +220,8 @@ export const align: CaseStudy = {
           ],
         },
         { t: "custom", node: <TypeLive /> },
+        { t: "text", body: ["Bob speaks in each app, in a few words. On the technician app he speaks Hindi."] },
+        { t: "custom", node: <BobLines /> },
         {
           t: "row",
           items: [
@@ -230,44 +236,78 @@ export const align: CaseStudy = {
       a: "Three",
       b: "apps",
       blocks: [
-        { t: "text", body: ["**Student.** Tap the broken thing on a drawing of your room, say what it's doing, and pick the hours you're free. You close the job yourself with a code."] },
         {
-          t: "phones",
-          caption: "Student app",
-          items: [
-            { src: sc("student-signin"), alt: "Student app sign in", caption: "Sign in" },
-            { src: sc("student-home"), alt: "Student app home", caption: "Home" },
-            { src: sc("student-whats-wrong"), alt: "Student app: point at what is broken", caption: "What's wrong?" },
-            { src: sc("student-pick-slot"), alt: "Student app: pick free time slots", caption: "Free hours" },
-            { src: sc("student-review"), alt: "Student app review", caption: "Review" },
-            { src: sc("student-complaint-detail"), alt: "Student app: track the repair", caption: "Track it" },
+          t: "text",
+          body: [
+            "**Student.** Tap the broken thing on a drawing of your room, say what it's doing, and pick the hours you're free. Pointing works even when you don't know the name of the part.",
           ],
         },
-        { t: "text", body: ["**Technician.** Hindi first, big buttons, little typing. A morning checklist for the bag, and the job only closes with the student's code."] },
         {
-          t: "phones",
+          t: "custom",
+          node: (
+            <div className="mx-auto w-[62%] md:w-[48%]">
+              <Clip src={`${A}/motion/student-report-sent.mp4`} alt="Sending a report: Bob stacks logs, then a paper plane flies off" />
+            </div>
+          ),
+        },
+        {
+          t: "strip",
+          tall: true,
+          caption: "Student app, from report to repair",
+          items: [
+            { src: lv("student-home"), alt: "Student app home", caption: "Home" },
+            { src: lv("student-whatswrong"), alt: "Student app: tap what is broken", caption: "What broke?" },
+            { src: lv("student-slot"), alt: "Student app: pick a free time", caption: "When you're free" },
+            { src: lv("student-review"), alt: "Student app: ticket style review", caption: "Check it" },
+            { src: lv("student-detail"), alt: "Student app: repair timeline", caption: "Track it" },
+            { src: lv("student-near"), alt: "Student app: Ravi is nearby", caption: "Ravi is nearby" },
+            { src: lv("student-closed"), alt: "Student app: closed receipt with a stamp", caption: "Closed" },
+          ],
+        },
+        {
+          t: "text",
+          body: [
+            "**Technician.** Hindi first, big buttons, little typing. The day starts with a bag check, because second trips came from missing parts. A job closes only with the student's four digit code. A tab bar sits on every screen because testers kept getting lost.",
+          ],
+        },
+        {
+          t: "custom",
+          node: (
+            <div className="mx-auto w-[62%] md:w-[48%]">
+              <Clip src={`${A}/motion/tech-job-closed.mp4`} alt="Technician types the student's code 4729 and the job closes" />
+            </div>
+          ),
+        },
+        {
+          t: "strip",
+          tall: true,
           caption: "Technician app, Hindi first",
           items: [
-            { src: sc("technician-staff-login"), alt: "Technician app staff login", caption: "Staff number" },
-            { src: sc("technician-jobs"), alt: "Technician app jobs list", caption: "Today's jobs" },
-            { src: sc("technician-job"), alt: "Technician app job", caption: "The job" },
-            { src: sc("technician-job-details"), alt: "Technician app job details", caption: "Details" },
-            { src: sc("technician-working"), alt: "Technician app working", caption: "Working" },
-            { src: sc("technician-completion-code"), alt: "Technician app completion code", caption: "Close" },
+            { src: lv("technician-bag"), alt: "Technician app: morning bag checklist", caption: "Morning bag" },
+            { src: lv("technician-jobs"), alt: "Technician app: today's jobs", caption: "Today's jobs" },
+            { src: lv("technician-job"), alt: "Technician app: one job with the room number large", caption: "The job" },
+            { src: lv("technician-working"), alt: "Technician app: working timer and photos", caption: "Working" },
+            { src: lv("technician-code"), alt: "Technician app: ask the student for the code", caption: "Ask for the code" },
           ],
         },
-        { t: "text", body: ["**Supervisor.** One desk for every open job, a forecast of the week, and disputes settled within 48 hours."] },
+        {
+          t: "text",
+          body: [
+            "**Supervisor.** One desk for every open job. The forecast warns when a day has more jobs than people, and moves the extra ones in one tap. Rules are written as sentences with words you can change.",
+          ],
+        },
+        { t: "custom", node: <Clip wide src={`${A}/motion/supervisor-forecast-move.mp4`} alt="Supervisor forecast: two jobs move from Tuesday to Monday" /> },
         {
           t: "strip",
           caption: "Supervisor desk",
           items: [
-            { src: sc("supervisor-desk"), alt: "Supervisor desk", caption: "The desk" },
-            { src: sc("supervisor-forecast"), alt: "Supervisor forecast", caption: "The week ahead" },
-            { src: sc("supervisor-review"), alt: "Supervisor review and merge", caption: "Merge repeats" },
-            { src: sc("supervisor-blocked"), alt: "Supervisor blocked jobs", caption: "Blocked jobs" },
-            { src: sc("supervisor-disputes"), alt: "Supervisor disputes", caption: "Disputes" },
+            { src: lv("supervisor-desk"), alt: "Supervisor desk", caption: "Three things need you" },
+            { src: lv("supervisor-blockedOne"), alt: "Supervisor: one blocked job with a part quote", caption: "Blocked on a part" },
+            { src: lv("supervisor-rules"), alt: "Supervisor rules written as sentences", caption: "Rules as sentences" },
           ],
         },
+        { t: "text", body: ["The closing code is where the three apps meet. Here is the same job from each side."] },
+        { t: "custom", node: <ThreeSides />, bleed: true },
         {
           t: "links",
           items: [
@@ -279,12 +319,30 @@ export const align: CaseStudy = {
       ],
     },
     {
+      id: "wrong",
+      a: "When it",
+      b: "goes wrong",
+      blocks: [
+        {
+          t: "text",
+          body: [
+            "The happy path was the easy part. Most of what people told us was about the visit failing. Pick a problem to see what we heard and the screen that answers it.",
+          ],
+        },
+        { t: "custom", node: <GoesWrong />, bleed: true },
+        {
+          t: "note",
+          text: "one gap: if none of the student's hours fit, the app has no answer yet. That would be the next thing to design.",
+        },
+      ],
+    },
+    {
       id: "break",
       a: "Go break",
       b: "it",
       blocks: [
         { t: "text", body: ["Six people used it while we watched. Most of what they hit was effort: too much typing, too few choices."] },
-        { t: "custom", node: <Fixes slide={s} />, bleed: true },
+        { t: "custom", node: <Fixes />, bleed: true },
         { t: "note", text: "six people is a small group, so we treat this as a sign, not proof." },
       ],
     },

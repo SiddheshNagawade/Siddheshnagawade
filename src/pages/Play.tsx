@@ -319,7 +319,7 @@ export default function Play() {
   const list = PIECES.filter((p) => kind === "all" || p.kind === kind)
 
   useEffect(() => {
-    document.title = "Play · Siddhesh Nagawade"
+    document.title = "Extras · Siddhesh Nagawade"
   }, [])
   useEffect(() => setMore(false), [now.id])
 
@@ -341,7 +341,7 @@ export default function Play() {
           transition={{ duration: 0.9, ease: EXPO }}
         >
           <h1 className="text-[16vw] font-[740] leading-[0.85] tracking-[-0.06em] md:text-[7.5vw]">
-            Play<span className="text-accent">.</span>
+            Extras<span className="text-accent">.</span>
           </h1>
           <div className="max-w-[46ch] md:pb-2 md:text-right">
             <p className="text-[17px] leading-snug text-ink/75 md:text-[19px]">Films, posters and drawings I made around the main work, for courses and for fun.</p>

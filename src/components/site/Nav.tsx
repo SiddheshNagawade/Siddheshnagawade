@@ -11,7 +11,7 @@ import { SITE } from "@/data/site"
 const LINKS = [
   { id: "about", label: "About" },
   { id: "work", label: "Work" },
-  { id: "play", label: "Play" },
+  { id: "play", label: "Extras" },
   { id: "contact", label: "Contact" },
 ]
 
@@ -117,7 +117,7 @@ export function Nav() {
                   aria-current={active === l.id ? "true" : undefined}
                   className="roll-host relative text-[15px] font-[560] tracking-[-0.01em] transition-opacity duration-300"
                   style={{ opacity: home ? (active === null || active === l.id ? 1 : 0.5) : (l.id === "work" && pathname.startsWith("/work")) || (l.id === "play" && pathname === "/play") ? 1 : 0.5 }}
-                  onClick={() => navTo(l.id === "play" ? "/play" : home || l.id !== "work" ? `/#${l.id}` : "/work", l.id === "work" ? "All work" : l.id === "play" ? "Play" : undefined)}
+                  onClick={() => navTo(l.id === "play" ? "/play" : home || l.id !== "work" ? `/#${l.id}` : "/work", l.id === "work" ? "All work" : l.id === "play" ? "Extras" : undefined)}
                 >
                   <RollText text={l.label} />
                   {active === l.id ? (
@@ -167,7 +167,7 @@ export function Nav() {
                 <li key={l.id} className="overflow-hidden">
                   <motion.button
                     type="button"
-                    onClick={() => navTo(l.id === "play" ? "/play" : home || l.id !== "work" ? `/#${l.id}` : "/work", l.id === "work" ? "All work" : l.id === "play" ? "Play" : undefined)}
+                    onClick={() => navTo(l.id === "play" ? "/play" : home || l.id !== "work" ? `/#${l.id}` : "/work", l.id === "work" ? "All work" : l.id === "play" ? "Extras" : undefined)}
                     className="flex items-baseline gap-3 py-1 text-left text-[14vw] font-[760] leading-[0.95] tracking-[-0.05em]"
                     initial={{ y: "100%" }}
                     animate={{ y: 0 }}

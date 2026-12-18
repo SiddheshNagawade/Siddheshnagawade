@@ -132,10 +132,10 @@ function Saving() {
       </div>
       <p className="mt-4 min-h-[48px] text-[15px] leading-snug opacity-80">
         {inBand
-          ? "Inside the target. Enough to feed every dog on campus without asking the mess to change how it cooks."
+          ? "Inside the target. The mess gives only what is left over, so nobody has to change how they cook."
           : p < 10
-            ? "Below the target, the dogs still go hungry on some days."
-            : "Past the target, we'd be asking for food that isn't fit for dogs, or that the mess already reuses."}
+            ? "Below the target, fewer dogs eat, and a slow day at the mess could leave the containers almost empty."
+            : "Past the target, we would start asking for food that may not be fit for dogs."}
       </p>
     </div>
   )
@@ -180,6 +180,70 @@ function TinSign() {
           </button>
         ))}
       </div>
+    </div>
+  )
+}
+
+/* ---- the carrier, piece by piece ------------------------------------------------- */
+
+const PARTS = [
+  {
+    k: "Quick model",
+    img: "proto",
+    alt: "Hand holding a quick paper and plastic container model",
+    d: "Paper and plastic, to check the size in the hand before drawing anything.",
+  },
+  {
+    k: "Two containers",
+    img: "containers",
+    alt: "Drawing of two lidded containers in a frame, with meal signs above",
+    d: "One for the main meal, one for leftovers, both with lids. Students' biggest worry was hygiene, so the two never mix. They slide into one frame, so a worker lifts the frame and not each box.",
+  },
+  {
+    k: "Bike hinge",
+    img: "hinge",
+    alt: "Drawing of the container frame fixed to a motorbike, with a close up of the hinge",
+    d: "Workers already ride around campus. A hinge on the bike they have means no new vehicle, and the frame drops onto it without carrying food by hand.",
+  },
+]
+
+function Carrier() {
+  const [i, setI] = useState(1)
+  const p = PARTS[i]
+  return (
+    <div className="w-full">
+      <div className="flex flex-wrap gap-2">
+        {PARTS.map((x, n) => (
+          <button
+            key={x.k}
+            type="button"
+            onClick={() => setI(n)}
+            className="rounded-full px-4 py-1.5 text-[14px] font-[600] transition-colors"
+            style={{ background: n === i ? "#1E88B6" : "rgba(0,0,0,.06)", color: n === i ? "#fff" : undefined }}
+          >
+            {x.k}
+          </button>
+        ))}
+      </div>
+      <div className="relative mt-4 aspect-[4/3] w-full overflow-hidden rounded-[16px] bg-white">
+        <AnimatePresence initial={false}>
+          <motion.img
+            key={p.img}
+            src={`${F}/${p.img}.webp`}
+            alt={p.alt}
+            className="absolute inset-0 h-full w-full object-contain p-3"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4 }}
+          />
+        </AnimatePresence>
+      </div>
+      <AnimatePresence mode="wait">
+        <motion.p key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-4 min-h-[72px] text-[16px] leading-snug opacity-80">
+          {p.d}
+        </motion.p>
+      </AnimatePresence>
     </div>
   )
 }
@@ -232,7 +296,9 @@ export const campusDog: CaseStudy = {
         {
           t: "text",
           body: [
-            "We interviewed and surveyed the three groups the food passes through: mess staff who throw it away, students who might donate, and the workers who would carry it. Each group gave us one part of the design.",
+            "The food passes through three groups. So we interviewed, surveyed and watched all three: mess staff who throw it away, students who might donate, and the workers who would carry it.",
+            "We asked staff how much is wasted and how they get rid of it. We asked students what would worry them about giving food. We asked workers how they move food today, and whether a bike attachment would help.",
+            "Each group gave us one part of the design.",
           ],
         },
         {
@@ -255,17 +321,11 @@ export const campusDog: CaseStudy = {
         {
           t: "text",
           body: [
-            "Two containers slide into a frame, so a worker can drop them on the bike hinge without carrying anything by hand. We tried the container size with a quick paper and plastic model first.",
+            "The carrier is three parts. We started with a quick model, then drew the containers and the hinge.",
+            "Tap through the parts to see why each one is the way it is.",
           ],
         },
-        {
-          t: "row",
-          items: [
-            { src: `${F}/proto.webp`, alt: "Hand holding a quick container prototype", caption: "Quick model" },
-            { src: `${F}/containers.webp`, alt: "Drawing of two containers in a frame with meal signs above", caption: "Containers and frame" },
-            { src: `${F}/hinge.webp`, alt: "Drawing of the containers fixed to a motorbike with a hinge detail", caption: "Bike hinge" },
-          ],
-        },
+        { t: "custom", node: <Carrier /> },
         {
           t: "text",
           body: [
@@ -276,6 +336,38 @@ export const campusDog: CaseStudy = {
       ],
     },
     {
+      id: "loop",
+      a: "Closing",
+      b: "the loop",
+      blocks: [
+        {
+          t: "text",
+          body: [
+            "Everyone asked where donated food actually goes. So every container carries its own QR code.",
+            "A worker scans it at pickup and the donation is logged. Scan it later and you see when food was collected and where it went.",
+          ],
+        },
+        {
+          t: "custom",
+          node: (
+            <figure className="w-full">
+              <img src={`${F}/qr.webp`} alt="The QR code printed on each container" className="block w-[62%] max-w-[260px] rounded-[16px] bg-white shadow-[0_18px_40px_-22px_rgba(0,0,0,.4)]" />
+              <figcaption className="label mt-3 text-ink/55">One code per container</figcaption>
+            </figure>
+          ),
+        },
+        {
+          t: "steps",
+          items: [
+            { k: "During service", d: "Both containers sit in the mess and fill up, main meal in one, leftovers in the other." },
+            { k: "Pickup", d: "The worker drops the frame onto the bike hinge and scans the QR code. The donation is logged." },
+            { k: "Feeding point", d: "The food goes to the nearest feeding point on the campus map." },
+            { k: "Back to the donor", d: "Students see when food was collected and where it went, and their mess moves up the leaderboard." },
+          ],
+        },
+      ],
+    },
+    {
       id: "site",
       a: "A site for",
       b: "the people",
@@ -283,7 +375,8 @@ export const campusDog: CaseStudy = {
         {
           t: "text",
           body: [
-            "The carrier feeds the dogs. The website looks after the people around them: when food is collected, where the dogs eat, and which dogs are friendly. Coloured rings work at a glance, even for someone who has never read the profile.",
+            "The carrier feeds the dogs. The website looks after the people around them: when food is collected, where the dogs eat, and which dogs are friendly.",
+            "Each dog's photo sits in a green, yellow or red ring. A stranger can tell which dog is safe to pet without opening a profile.",
           ],
         },
         {
@@ -299,7 +392,23 @@ export const campusDog: CaseStudy = {
         {
           t: "text",
           body: [
-            "The food drive page ranks the messes by how much they save. A little competition between Bhawans does more than a reminder poster.",
+            "The food drive page ranks the messes by how much they save. We hoped a little competition between Bhawans would keep the containers filling after the first week.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "next",
+      a: "What I'd",
+      b: "test next",
+      blocks: [
+        {
+          t: "list",
+          items: [
+            "**The hinge on a real bike**, loaded with two full containers, over campus roads.",
+            "**One mess first.** Weigh what really fills the containers before planning for all 22.",
+            "**The rings with people who feed the dogs.** A wrong green ring is worse than no ring, so the Committee should own the temperament data.",
+            "**Food safety.** Which leftovers are safe for dogs, and how long food can wait in a container.",
           ],
         },
       ],

@@ -1,6 +1,7 @@
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion"
 import { useEffect, useRef, useState } from "react"
 import type { CaseStudy } from "./types"
+import { useLazyVideo } from "@/lib/video"
 
 const F = "/projects/flexi-rack"
 const ph = (n: string) => `${F}/photos/flexi-rack-${n}.webp`
@@ -13,16 +14,19 @@ const MONO = { fontFamily: "'IBM Plex Mono', monospace" }
 /* ---- hero: the real rack, opening and closing on the wall --------------------- */
 
 function Hero() {
+  const ref = useRef<HTMLVideoElement>(null)
+  const near = useLazyVideo(ref, { margin: "200px" })
   return (
     <div className="relative overflow-hidden rounded-[10px] bg-[#EFE7DA]">
       <video
-        src={`${F}/video/fold-loop.mp4`}
+        ref={ref}
+        src={near ? `${F}/video/fold-loop.mp4` : undefined}
         poster={`${F}/video/fold-loop-poster.webp`}
-        autoPlay
+        preload="auto"
         muted
         loop
         playsInline
-        className="block max-h-[78vh] w-full object-cover"
+        className="block max-h-[80svh] w-full object-contain"
         aria-label="Flexi-Rack folding flat against the wall and opening again"
       />
     </div>
@@ -230,7 +234,7 @@ function Workshop() {
               {/* phones: the photos sit right here */}
               <div className="mt-4 flex gap-2 md:hidden">
                 {s.imgs.map((m) => (
-                  <img key={m} src={ph(m)} alt="" className="h-[150px] w-auto rounded-[6px] object-cover" loading="lazy" />
+                  <img key={m} src={ph(m)} alt="" className="h-[150px] w-auto rounded-[6px] object-contain" loading="lazy" />
                 ))}
               </div>
             </div>
@@ -247,7 +251,7 @@ function Workshop() {
                 key={m}
                 src={ph(m)}
                 alt={`Workshop: ${STEPS[si].n}`}
-                className="absolute w-[62%] rounded-[4px] border-[8px] border-white object-cover shadow-[0_18px_40px_-12px_rgba(0,0,0,.35)]"
+                className="absolute w-[62%] rounded-[4px] border-[8px] border-white object-contain bg-white shadow-[0_18px_40px_-12px_rgba(0,0,0,.35)]"
                 style={{ aspectRatio: "3/4", left: `${8 + mi * 16}%`, top: `${4 + mi * 7}%`, zIndex: k }}
                 initial={{ opacity: 0, y: 80, rotate: rot * 2 }}
                 animate={{ opacity: top ? 1 : 0.9, y: 0, rotate: rot, scale: top ? 1 : 0.94, filter: top ? "none" : "saturate(.6)" }}

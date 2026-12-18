@@ -49,7 +49,7 @@ export function Hero() {
       >
         <p className="text-[clamp(18px,1.6vw,24px)] font-[620] tracking-[-0.02em]">{SITE.name}</p>
         <p className="label mt-2 text-muted">
-          Product &amp; UX design · {SITE.studying} · {SITE.year}
+          Product designer · CAD, simulation &amp; UX · {SITE.studying} · {SITE.year}
         </p>
       </motion.div>
     </section>

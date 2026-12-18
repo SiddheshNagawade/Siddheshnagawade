@@ -1,4 +1,5 @@
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform, type TargetAndTransition, type Transition } from "framer-motion"
+import { useLazyVideo } from "@/lib/video"
 import { Fragment, createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import type { Block, Img, Size } from "@/data/cases/types"
 import { EXPO, useMedia } from "@/lib/motion"
@@ -38,9 +39,20 @@ export function ZoomProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", k)
   }, [img])
   useEffect(() => () => lockScroll(false), [])
+  // any other picture on the page (custom parts, sketches, renders) also opens full screen
+  const onAnyClick = (e: React.MouseEvent) => {
+    const t = e.target as HTMLElement
+    if (t.tagName !== "IMG") return
+    const el = t as HTMLImageElement
+    if (el.closest("button, a, [data-nozoom], input, label")) return
+    if (el.naturalWidth < 200) return
+    setImg({ src: el.currentSrc || el.src, alt: el.alt })
+  }
   return (
     <ZoomCtx.Provider value={setImg}>
-      {children}
+      <div onClick={onAnyClick} className="contents [&_img:not(button_img):not(a_img)]:cursor-zoom-in">
+        {children}
+      </div>
       <AnimatePresence>
         {img ? (
           <motion.button
@@ -55,7 +67,7 @@ export function ZoomProvider({ children }: { children: ReactNode }) {
             <motion.img
               src={img.src}
               alt={img.alt}
-              className="max-h-[86vh] max-w-full rounded-[0.8rem] object-contain"
+              className="max-h-[calc(100dvh-5rem)] max-w-full rounded-[0.8rem] object-contain"
               initial={{ scale: 0.94, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.96, opacity: 0 }}
@@ -127,8 +139,8 @@ function Pic({ img, className, frame = "plain", cover }: { img: Img; className?:
         decoding="async"
         onLoad={() => setLoaded(true)}
         className={cn(
-          "block w-full rounded-[0.6rem] transition-[opacity,transform,filter] duration-[1100ms] ease-[var(--ease-expo)] group-hover:scale-[1.015]",
-          cover && "h-full object-cover",
+          "mx-auto block max-h-[80svh] w-full rounded-[0.6rem] object-contain transition-[opacity,transform,filter] duration-[1100ms] ease-[var(--ease-expo)] group-hover:scale-[1.015]",
+          cover && "h-full object-contain",
           loaded ? "opacity-100 blur-0" : "opacity-0 blur-md",
         )}
       />
@@ -180,7 +192,7 @@ function Row({ b }: { b: Extract<Block, { t: "row" }> }) {
     <motion.figure {...r} className="w-full">
       <div className={cn("grid gap-2 md:gap-4", b.items.length === 2 ? "grid-cols-2" : b.items.length === 4 ? "grid-cols-2 md:grid-cols-4" : "grid-cols-3")}>
         {b.items.map((img, i) => (
-          <div key={i} className="[&_img]:max-h-[62vh] [&_img]:w-full [&_img]:object-cover">
+          <div key={i} className="[&_img]:max-h-[62vh] [&_img]:w-full [&_img]:object-contain">
             <Pic img={img} frame={b.frame} />
             {img.caption ? <Caption text={img.caption} /> : null}
           </div>
@@ -278,7 +290,7 @@ function Scrub({ b }: { b: Extract<Block, { t: "scrub" }> }) {
       <div className="sticky top-0 flex h-[100svh] flex-col justify-center">
         <div className="relative mx-auto w-full max-w-[min(1000px,118vh)] overflow-hidden rounded-[var(--case-radius,1rem)] bg-white">
           {b.frames.map((s, k) => (
-            <img key={s} src={s} alt={k === i ? b.alt : ""} className={cn("w-full", k === 0 ? "relative" : "absolute inset-0 h-full object-contain", k === i ? "opacity-100" : "opacity-0")} />
+            <img key={s} src={s} alt={k === i ? b.alt : ""} className={cn("w-full", k === 0 ? "relative max-h-[calc(100svh-7rem)] object-contain" : "absolute inset-0 h-full object-contain", k === i ? "opacity-100" : "opacity-0")} />
           ))}
         </div>
         <div className="mx-auto mt-4 flex w-full max-w-[min(1000px,118vh)] items-center gap-4">
@@ -298,27 +310,21 @@ function Scrub({ b }: { b: Extract<Block, { t: "scrub" }> }) {
 function Video({ b }: { b: Extract<Block, { t: "video" }> }) {
   const r = useRise()
   const ref = useRef<HTMLVideoElement>(null)
-  useEffect(() => {
-    const v = ref.current
-    if (!v || !b.loop) return
-    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? v.play().catch(() => {}) : v.pause()), { threshold: 0.2 })
-    io.observe(v)
-    return () => io.disconnect()
-  }, [b.loop])
+  const near = useLazyVideo(ref, { autoplay: !!b.loop })
   return (
     <motion.figure {...r} className={cn("w-full", widths[b.size ?? "wide"])}>
       <div className="overflow-hidden rounded-[var(--case-radius,1rem)] bg-night">
         <video
           ref={ref}
-          src={b.src}
+          src={near ? b.src : undefined}
           poster={b.poster}
           className="block w-full"
           style={{ aspectRatio: b.ratio }}
-          muted={b.loop}
+          muted={!!b.loop}
           loop={b.loop}
           playsInline
           controls={!b.loop}
-          preload={b.loop ? "metadata" : "none"}
+          preload={b.loop ? "auto" : "none"}
         />
       </div>
       <Caption text={b.caption} />
@@ -343,8 +349,8 @@ function Stats({ b }: { b: Extract<Block, { t: "stats" }> }) {
 function Quote({ b }: { b: Extract<Block, { t: "quote" }> }) {
   const r = useRise()
   return (
-    <motion.blockquote {...r} className="max-w-[24ch]">
-      <p className="f-wide text-[8vw] font-[300] leading-[1.02] tracking-[-0.04em] md:text-[min(3vw,40px)]">
+    <motion.blockquote {...r}>
+      <p className="f-wide max-w-[18em] text-[8vw] font-[300] leading-[1.02] tracking-[-0.04em] md:text-[min(3vw,40px)]">
         <span className="grain-text font-[700]">“</span>
         {b.text}
         <span className="grain-text font-[700]">”</span>
@@ -449,7 +455,7 @@ function Compare({ b }: { b: Extract<Block, { t: "compare" }> }) {
       >
         <img src={b.after.src} alt={b.after.alt} className="block w-full" draggable={false} />
         <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `inset(0 ${100 - x}% 0 0)` }}>
-          <img src={b.before.src} alt={b.before.alt} className="block h-full w-full object-cover" draggable={false} />
+          <img src={b.before.src} alt={b.before.alt} className="block h-full w-full object-contain" draggable={false} />
         </div>
         <div className="absolute inset-y-0 w-[2px] bg-accent" style={{ left: `${x}%` }}>
           <span className="label absolute top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-accent px-3 py-1.5 text-accent-ink">⟷</span>

@@ -111,9 +111,9 @@ function OpenHidden() {
   return (
     <div className="w-full">
       <div className="relative overflow-hidden border border-[#15171A]/20 bg-[#F7F8F4]">
-        <img src={f("v2-closed-bike-side")} alt="SHIFT folded under the saddle" className="block w-full mix-blend-multiply" />
+        <img src={f("fold-09")} alt="SHIFT folded under the saddle" className="block w-full mix-blend-multiply" />
         <motion.img
-          src={f("v2-open-bike-side")}
+          src={f("fold-01")}
           alt="SHIFT open as a seat"
           className="absolute inset-0 block h-full w-full mix-blend-multiply"
           animate={{ opacity: open ? 1 : 0 }}
@@ -237,7 +237,7 @@ function Results() {
             transition={{ duration: 0.9, ease: EXPO, delay: (i % 3) * 0.08 }}
             className="overflow-hidden bg-[#1C222B] text-[#E8EAE4]"
           >
-            <img src={s.src} alt={`${s.n} result`} className="block aspect-[16/10] w-full object-cover opacity-90" loading="lazy" />
+            <img src={s.src} alt={`${s.n} result`} className="block aspect-[16/10] w-full object-contain opacity-90" loading="lazy" />
             <div className="p-4">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-[11px] uppercase text-[#E8EAE4]/60">{s.n}</span>
@@ -328,9 +328,9 @@ export const shift: CaseStudy = {
         { t: "row", frame: "plain", items: [{ src: f("fold-collision-1"), alt: "Fold collision before slots", caption: "Before slots: collision" }, { src: f("fold-collision-2"), alt: "Fold clear after slots", caption: "After slots: clear" }] },
         {
           t: "scrub",
-          frames: ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"].map((n) => f(`fold-${n}`)),
-          alt: "The final carrier folding from open to hidden",
-          labels: ["In use", "In use", "Unclip the arms", "Unclip the arms", "Fold it down", "Fold it down", "Fold it down", "Almost hidden", "Almost hidden", "Hidden"],
+          frames: ["01", "02", "03", "04", "05", "06", "07", "08", "09"].map((n) => f(`fold-${n}`)),
+          alt: "The final carrier folding from open to tucked in",
+          labels: ["In use", "In use", "Unclip the arms", "Unclip the arms", "Fold it down", "Fold it down", "Fold it down", "Tucked in", "Almost hidden"],
         },
       ],
     },
@@ -420,6 +420,28 @@ export const shift: CaseStudy = {
           ],
         },
         { t: "img", src: f("study-sideways-verdict"), alt: "Fusion result: not strong enough, minimum safety factor 1.427", size: "small", shift: 34 },
+      ],
+    },
+    {
+      id: "make",
+      a: "How it",
+      b: "gets made",
+      blocks: [
+        {
+          t: "pairs",
+          heads: ["Part", "Planned material and process"],
+          items: [
+            ["Legs and seat arms", "Mild steel plate, laser cut to the tree shape, edges bent up on a press brake for stiffness"],
+            ["Deck", "Four plates with a 3.3 cm slide"],
+            ["Clamp to the frame", "Bolted clamp, no tools needed once fitted"],
+            ["Design load", "2000 N on the seat: 80 kg rider × 2.5 for bumps"],
+            ["Target", "Safety factor 2.0 on steel that yields at 207 MPa"],
+          ],
+        },
+        {
+          t: "text",
+          body: ["What failed in testing: the flat plate leg bent 14.1 mm from the side, so the edges were turned up. The final design still fails the 27° sideways lean at a safety factor of 1.427, so the bracket edge needs more steel before a prototype is built."],
+        },
       ],
     },
     {

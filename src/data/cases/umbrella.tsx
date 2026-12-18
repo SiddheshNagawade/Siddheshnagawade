@@ -68,8 +68,8 @@ function Hero() {
         <motion.img
           src={ph("p41-96")}
           alt="The pink case of the umbrella cover"
-          className="relative w-[58%] rounded-full object-cover shadow-[0_30px_80px_rgba(0,0,0,.45)]"
-          style={{ aspectRatio: "1" }}
+          className="relative w-[58%] rounded-[1.4rem] object-contain shadow-[0_30px_80px_rgba(0,0,0,.45)]"
+          style={{ aspectRatio: "599 / 800" }}
           initial={{ y: 40, opacity: 0, rotate: -8 }}
           animate={{ y: 0, opacity: 1, rotate: 0 }}
           transition={{ type: "spring", stiffness: 70, damping: 14, delay: 0.6 }}
@@ -86,7 +86,7 @@ function Hero() {
         ))}
       </div>
       <div className="relative min-h-[46vh] overflow-hidden">
-        <img src={ph("p41-97")} alt="Silhouette of the cover hanging from an umbrella handle" className="absolute inset-0 h-full w-full object-cover opacity-90 mix-blend-luminosity" />
+        <img src={ph("p41-97")} alt="Silhouette of the cover hanging from an umbrella handle" className="absolute inset-0 h-full w-full object-contain opacity-90 mix-blend-luminosity" />
         <div className="absolute inset-0" style={{ background: `linear-gradient(90deg, #1C1838, transparent 30%), linear-gradient(0deg, ${NIGHT}aa, transparent 40%)` }} />
         <p className="label absolute bottom-5 right-5 text-right text-[#F3EEFF]/70">150 g · clips to the handle</p>
       </div>
@@ -142,7 +142,7 @@ function Problems() {
             key={on}
             src={list[on].src}
             alt={list[on].n}
-            className="absolute inset-0 h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-contain"
             initial={{ clipPath: "circle(0% at 50% 0%)" }}
             animate={{ clipPath: "circle(150% at 50% 0%)" }}
             exit={{ opacity: 0 }}
@@ -315,7 +315,7 @@ function Concepts() {
           animate={{ y: on === i ? -8 : 0, opacity: on === i ? 1 : 0.6 }}
           transition={{ type: "spring", stiffness: 260, damping: 22 }}
         >
-          <img src={c.src} alt={`${c.n} sketch`} className="block aspect-[3/4] w-full object-cover mix-blend-multiply" loading="lazy" />
+          <img src={c.src} alt={`${c.n} sketch`} className="block aspect-[3/4] w-full object-contain mix-blend-multiply" loading="lazy" />
           {c.pick ? <span className="absolute right-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-[700] uppercase md:text-[11px]" style={{ background: PINK }}>chosen</span> : null}
           <div className="p-3 md:p-5">
             <p className="text-[13px] font-[700] md:text-[18px]">{c.n}</p>
@@ -375,11 +375,11 @@ function Attempts() {
       </div>
       <div className="mt-6 grid grid-cols-2 gap-3">
         <figure>
-          <img src={ph("p32-74")} alt="Yoshimura fold tries in paper" className="block aspect-[4/3] w-full rounded-[1.2rem] object-cover" loading="lazy" />
+          <img src={ph("p32-74")} alt="Yoshimura fold tries in paper" className="block aspect-[4/3] w-full rounded-[1.2rem] object-contain bg-white/5" loading="lazy" />
           <figcaption className="label mt-2 text-[#F3EEFF]/50">The origami fold, in paper</figcaption>
         </figure>
         <figure>
-          <img src={ph("p27-65")} alt="A paper lantern, the idea we switched to" className="block aspect-[4/3] w-full rounded-[1.2rem] object-cover" loading="lazy" />
+          <img src={ph("p27-65")} alt="A paper lantern, the idea we switched to" className="block aspect-[4/3] w-full rounded-[1.2rem] object-contain bg-white/5" loading="lazy" />
           <figcaption className="label mt-2 text-[#F3EEFF]/50">What we switched to: a lantern</figcaption>
         </figure>
       </div>

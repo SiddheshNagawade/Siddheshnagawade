@@ -22,7 +22,7 @@ function Clap() {
       aria-label={on ? "Clap to switch the lamp off" : "Clap to switch the lamp on"}
     >
       <div className="grid items-center md:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
-        <div className="relative mx-auto aspect-[1199/1600] w-full max-w-[min(100%,70vh)]">
+        <div className="relative mx-auto aspect-[1199/1600] w-full max-w-[min(100%,60svh)]">
           <img
             src={`${F}/photo-lamp-lit.webp`}
             alt="The Bastet lamp lit in a dark room: a black seated cat with a glowing striped collar and glowing leg bands"
@@ -105,7 +105,7 @@ function Sources() {
   const s = SOURCES[i]
   return (
     <div className="grid w-full items-center gap-6 md:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] md:gap-12">
-      <div className="relative mx-auto aspect-[969/1600] w-full max-w-[min(100%,46vh)] overflow-hidden rounded-[6px]" style={{ background: NIGHT }}>
+      <div className="relative mx-auto aspect-[969/1600] w-full max-w-[min(100%,48svh)] overflow-hidden rounded-[6px]" style={{ background: NIGHT }}>
         <img src={`${F}/photo-final-lamp-1.webp`} alt="The lamp from the front three quarter view, lit" className="absolute inset-0 h-full w-full object-cover" />
         {SOURCES.map((p, n) => (
           <button

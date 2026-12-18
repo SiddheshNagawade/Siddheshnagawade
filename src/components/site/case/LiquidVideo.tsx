@@ -1,6 +1,7 @@
 import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion"
 import { useEffect, useId, useRef, useState } from "react"
 import { reducedMotion } from "@/lib/motion"
+import { useLazyVideo } from "@/lib/video"
 
 /**
  * A video that arrives like liquid. While you scroll it into place it grows
@@ -32,9 +33,18 @@ export function LiquidVideo({ src, poster, label, ratio = 16 / 9, tint = "#000" 
     if (s !== settled) setSettled(s)
   })
 
-  // the ripple keeps moving slowly, like the surface of water
+  // the ripple keeps moving slowly, like the surface of water, but only while
+  // it is on screen and still unsettled; otherwise the loop sleeps
+  const [onScreen, setOnScreen] = useState(false)
   useEffect(() => {
-    if (still) return
+    const el = wrap.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  useEffect(() => {
+    if (still || settled || !onScreen) return
     let raf = 0
     const t0 = performance.now()
     const run = (t: number) => {
@@ -44,16 +54,10 @@ export function LiquidVideo({ src, poster, label, ratio = 16 / 9, tint = "#000" 
     }
     raf = requestAnimationFrame(run)
     return () => cancelAnimationFrame(raf)
-  }, [still])
+  }, [still, settled, onScreen])
 
-  // play once it's mostly on screen, pause when it leaves
-  useEffect(() => {
-    const v = vid.current
-    if (!v) return
-    const io = new IntersectionObserver(([e]) => (e.isIntersecting ? void v.play().catch(() => {}) : v.pause()), { threshold: 0.45 })
-    io.observe(v)
-    return () => io.disconnect()
-  }, [])
+  // fetch only when near, play once it is mostly on screen, pause when it leaves
+  const near = useLazyVideo(vid, { threshold: 0.45 })
 
   const turnOnSound = () => {
     const v = vid.current
@@ -77,7 +81,7 @@ export function LiquidVideo({ src, poster, label, ratio = 16 / 9, tint = "#000" 
         className="relative mx-auto w-full overflow-hidden will-change-transform"
         style={{ scale, y, borderRadius: radius, aspectRatio: ratio, background: tint, filter: settled || still ? "none" : `url(#liquid-${id})` }}
       >
-        <video ref={vid} src={src} poster={poster} muted playsInline loop={!sound} preload="metadata" className="absolute inset-0 h-full w-full object-cover" />
+        <video ref={vid} src={near ? src : undefined} poster={poster} muted playsInline loop={!sound} preload="auto" className="absolute inset-0 h-full w-full object-cover" />
         {!sound ? (
           <motion.button
             type="button"

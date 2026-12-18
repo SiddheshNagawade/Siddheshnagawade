@@ -173,14 +173,22 @@ export function mountPlayground(root, FOOTER_CONFIG) {
   const world = engine.world;
 
   let gameMode = 'socials'; // 'socials' | 'boss_intro' | 'boss' | 'boss_win'
-  // After the socials: level 1 is floating monsters that slowly dodge (no
-  // cannon), level 2 is the final one: quicker dodgers, the cannon, and the
-  // socials back as clickable targets.
+  // What the player sees as LEVEL 1 is the 'socials' stage (static towers).
+  // The arena levels below show as LEVEL 2, 3 and 4 (bossLevel + 1):
+  //   1 floaters: slow, small late dodges that often misjudge, no cannon
+  //   2 return fire: sharper dodges, rare misjudges, a slow cannon
+  //   3 final: the socials ride the platforms, dodge where the stone will
+  //     not be, react at staggered times, and the cannon fires faster
+  // misjudge: chance a platform flinches the wrong way for a given stone.
+  // stagger: max frames a platform waits before reacting.
+  // missR: how close a stone's line must pass before a platform reacts.
   let bossLevel = 1;
   const LEVELS = {
-    1: { speed: 0.55, amp: 0.7, dodge: 30, react: 0.035, look: 20, cannon: false, socials: false },
-    2: { speed: 1.1, amp: 1.0, dodge: 62, react: 0.085, look: 30, cannon: true, socials: true }
+    1: { speed: 0.55, amp: 0.7, dodge: 30, react: 0.035, look: 20, missR: 70, misjudge: 0.4, stagger: 10, predict: false, cannon: 0, socials: false },
+    2: { speed: 0.85, amp: 0.85, dodge: 58, react: 0.08, look: 32, missR: 80, misjudge: 0.15, stagger: 8, predict: false, cannon: 2700, aimHit: 0.4, aimErr: 0.16, socials: false },
+    3: { speed: 1.25, amp: 1.0, dodge: 96, react: 0.14, look: 44, missR: 95, misjudge: 0, stagger: 7, predict: true, cannon: 1750, aimHit: 0.6, aimErr: 0.11, socials: true }
   };
+  const LAST_LEVEL = 3;
   let staticWalls = [];
   let castleBlocks = [];
   let socialBadges = [];
@@ -530,6 +538,12 @@ export function mountPlayground(root, FOOTER_CONFIG) {
       phase: opts.phase,
       dx: 0,
       dy: 0,
+      vx: 0,
+      vy: 0,
+      reactMul: 0.7 + Math.random() * 0.6, // so not every platform dodges alike
+      judgedId: -1,
+      fooled: false,
+      wait: 0,
       accentColor: opts.palette.color,
       alive: true
     };
@@ -588,7 +602,7 @@ export function mountPlayground(root, FOOTER_CONFIG) {
       stateStartTime: performance.now(),
       emergeDuration: 1000, // 1 full second smooth rise from the ground!
       lastFireTime: performance.now() - 1800,
-      fireCooldownMs: 2150, // Sniper-accurate on single shots; rapid double-shot beats its reload!
+      fireCooldownMs: (LEVELS[bossLevel] && LEVELS[bossLevel].cannon) || 2150, // Sniper-accurate on single shots; rapid double-shot beats its reload!
       recoil: 0,
       chargeGlow: 0,
       muzzleFlashEnd: 0,
@@ -624,9 +638,9 @@ export function mountPlayground(root, FOOTER_CONFIG) {
       const r = Math.max(12, Math.round(15 * s));
       const paths = [
         { fx: 0.12, y: 122, ax: 10 * s, ay: 74, sx: 0.0012, sy: 0.0022, ph: 0.0 },
-        { fx: 0.62, y: 215, ax: Math.min(68 * s, zSpan * 0.28), ay: 16, sx: 0.0021, sy: 0.003, ph: 1.4 },
-        { fx: 0.8, y: 96, ax: Math.min(54 * s, zSpan * 0.2), ay: 46, sx: 0.0016, sy: 0.0028, ph: 3.1 },
-        { fx: 0.38, y: 165, ax: Math.min(40 * s, zSpan * 0.18), ay: 30, sx: 0.0018, sy: 0.0025, ph: 4.6 }
+        { fx: 0.62, y: 205, ax: Math.min(68 * s, zSpan * 0.28), ay: 42, sx: 0.0021, sy: 0.0034, ph: 1.4 },
+        { fx: 0.8, y: 110, ax: Math.min(54 * s, zSpan * 0.2), ay: 62, sx: 0.0019, sy: 0.0031, ph: 3.1 },
+        { fx: 0.38, y: 165, ax: Math.min(40 * s, zSpan * 0.18), ay: 58, sx: 0.0018, sy: 0.003, ph: 4.6 }
       ];
       FOOTER_CONFIG.socials.forEach((cfg, i) => {
         const q = paths[i % paths.length];
@@ -701,8 +715,8 @@ export function mountPlayground(root, FOOTER_CONFIG) {
     toastEl.classList.remove('is-visible');
     playBossFanfareSfx();
     showBossBanner(
-      '// ALL SOCIALS CLEARED //',
-      'LEVEL 1: THE FLOATERS',
+      '// LEVEL 1 CLEARED //',
+      'LEVEL 2: THE FLOATERS',
       'THEY TRY TO DODGE. NOT VERY WELL.',
       3100
     );
@@ -1078,12 +1092,12 @@ export function mountPlayground(root, FOOTER_CONFIG) {
         scheduleTimer(() => {
           startBossChallenge();
         }, 650);
-      } else if (gameMode === 'boss' && bossLevel === 2 && socialBadges.length > 0 && socialBadges.every(b => !b.alive)) {
+      } else if (gameMode === 'boss' && LEVELS[bossLevel].socials && socialBadges.length > 0 && socialBadges.every(b => !b.alive)) {
         gameMode = 'boss_win';
         if (enemyCannon && enemyCannon.state !== 'destroyed') triggerCannonBurst(null, false);
         scheduleTimer(() => {
           playBossFanfareSfx();
-          showBossBanner('// FINAL LEVEL CLEARED //', 'SKILL VERIFIED. GG!', 'HIT ↻ TO PLAY AGAIN', 4200);
+          showBossBanner('// LEVEL 4 CLEARED //', 'SKILL VERIFIED. GG!', 'HIT ↻ TO PLAY AGAIN', 4200);
         }, 300);
       }
     }, FOOTER_CONFIG.physics.openDelayMs);
@@ -1138,17 +1152,18 @@ export function mountPlayground(root, FOOTER_CONFIG) {
       playBurstSfx();
 
       // Check if all Boss Arena enemy characters are defeated!
-      if (gameMode === 'boss' && bossLevel === 1 && enemyChars.length > 0 && enemyChars.every(e => !e.alive)) {
+      if (gameMode === 'boss' && bossLevel < LAST_LEVEL && enemyChars.length > 0 && enemyChars.every(e => !e.alive)) {
         gameMode = 'boss_intro';
+        const next = bossLevel + 1;
+        if (enemyCannon && enemyCannon.state !== 'destroyed') triggerCannonBurst(null, false);
         scheduleTimer(() => {
           playBossFanfareSfx();
-          showBossBanner(
-            '// LEVEL 1 CLEARED //',
-            'FINAL LEVEL',
-            'NOW THEY DODGE FASTER, AND SHOOT BACK.',
-            3100
-          );
-          enterArena(2);
+          if (next === LAST_LEVEL) {
+            showBossBanner('// LEVEL 3 CLEARED //', 'LEVEL 4: FINAL LEVEL', 'YOUR SOCIALS TAKE FLIGHT. AND THE CANNON IS ANGRY.', 3100);
+          } else {
+            showBossBanner('// LEVEL 2 CLEARED //', 'LEVEL 3: RETURN FIRE', 'SHARPER DODGES. AND NOW A CANNON.', 3100);
+          }
+          enterArena(next);
         }, 500);
       } else if (gameMode === 'boss' && enemyChars.length > 0 && enemyChars.every(e => !e.alive)) {
         gameMode = 'boss_win';
@@ -1220,12 +1235,15 @@ export function mountPlayground(root, FOOTER_CONFIG) {
     }, 240);
   }
 
-  // A monster sees a stone coming and leans out of its way: a little and
-  // late on level 1 (a good shot still lands), further and sooner on level 2.
+  // A monster sees a stone coming and leans out of its way: a little, late
+  // and often wrong on the floaters (a good shot still lands), sharper with
+  // the cannon, and on the final level further, sooner and predictive.
   function dodge(p) {
     const L = LEVELS[bossLevel] || LEVELS[1];
-    const ex = p.x;
-    const ey = p.y - 20;
+    // on the final level a platform judges the threat from where its own
+    // path is carrying it, so it steps to where the stone will not be
+    let ex = p.x;
+    let ey = p.y - 20;
     let tx = 0;
     let ty = 0;
     let threat = false;
@@ -1236,21 +1254,34 @@ export function mountPlayground(root, FOOTER_CONFIG) {
       const vy = b.velocity.y;
       const v2 = vx * vx + vy * vy;
       if (v2 < 4) continue;
-      const rx = ex - b.position.x;
-      const ry = ey - b.position.y;
-      const t = (rx * vx + ry * vy) / v2; // steps until the stone is closest
+      let rx = ex - b.position.x;
+      let ry = ey - b.position.y;
+      let t = (rx * vx + ry * vy) / v2; // steps until the stone is closest
       if (t <= 0 || t > L.look) continue;
+      if (L.predict) {
+        rx += p.vx * t;
+        ry += p.vy * t;
+        t = Math.max(0.01, (rx * vx + ry * vy) / v2);
+      }
       const px = rx - vx * t; // how far it would pass from the monster
       const py = ry - vy * t;
       const miss = Math.hypot(px, py);
-      if (miss > 70 * worldScale + 20) continue;
+      if (miss > L.missR * worldScale + 20) continue;
+      // a new stone: decide once how late this platform reacts and whether it reads it wrong
+      if (p.judgedId !== b.id) {
+        p.judgedId = b.id;
+        p.fooled = Math.random() < L.misjudge;
+        p.wait = Math.floor(Math.random() * (L.stagger + 1));
+      }
+      if (p.wait > 0) { p.wait--; break; }
       const k = miss > 0.5 ? 1 / miss : 0;
-      tx = (k ? px * k : 0) * L.dodge * worldScale;
-      ty = (k ? py * k : -1) * L.dodge * worldScale;
+      const dir = p.fooled ? -0.35 : 1; // fooled: a small flinch the wrong way
+      tx = (k ? px * k : 0) * L.dodge * worldScale * dir;
+      ty = (k ? py * k : -1) * L.dodge * worldScale * dir;
       threat = true;
       break;
     }
-    const ease = threat ? L.react : 0.02;
+    const ease = threat ? L.react * p.reactMul : 0.02;
     p.dx += (tx - p.dx) * ease;
     p.dy += (ty - p.dy) * ease;
   }
@@ -1267,6 +1298,8 @@ export function mountPlayground(root, FOOTER_CONFIG) {
       p.y = p.baseY + Math.sin(elapsed * p.speedY + p.phase) * p.ampY + p.dy;
       p.x = Math.max(p.w / 2 + 8, Math.min(width - p.w / 2 - 8, p.x));
       p.y = Math.max(96, Math.min(groundY - 30, p.y));
+      p.vx = p.x - prevX;
+      p.vy = p.y - prevY;
       Body.setPosition(p.body, { x: p.x, y: p.y });
       Body.setVelocity(p.body, { x: p.x - prevX, y: p.y - prevY });
 
@@ -1438,7 +1471,12 @@ export function mountPlayground(root, FOOTER_CONFIG) {
             label: 'enemy_shell'
           });
           World.add(world, shellBody);
-          Body.setVelocity(shellBody, { x: bestSolution.vx, y: bestSolution.vy });
+          // not a perfect sniper: some shots go wide, so a good stone can get through
+          const LC = LEVELS[bossLevel] || {}
+          const sure = Math.random() < (LC.aimHit ?? 1)
+          const off = (LC.aimErr ?? 0) * (sure ? 0.25 : 1 + Math.random()) * (Math.random() < 0.5 ? -1 : 1)
+          const cs = Math.cos(off), sn = Math.sin(off)
+          Body.setVelocity(shellBody, { x: bestSolution.vx * cs - bestSolution.vy * sn, y: bestSolution.vx * sn + bestSolution.vy * cs });
           enemyShells.push({ body: shellBody, radius: 9, spawnedAt: now });
           playCannonFireSfx();
         }

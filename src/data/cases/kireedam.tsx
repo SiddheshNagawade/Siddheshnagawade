@@ -36,7 +36,7 @@ function Hero() {
           The Queen, handled once.
         </p>
       </div>
-      <img src={ph("p01-02")} alt="Kireedam packs on a table (styled mockup)" className="block h-full max-h-[74vh] w-full object-cover" />
+      <img src={ph("p01-02")} alt="Kireedam packs on a table (styled mockup)" className="block h-auto max-h-[80svh] w-full object-contain" />
     </div>
   )
 }
@@ -126,7 +126,7 @@ function Unfold() {
                 key={u.src}
                 src={u.src}
                 alt={u.alt}
-                className="absolute inset-0 h-full w-full rounded-[6px] object-cover"
+                className="absolute inset-0 h-full w-full rounded-[6px] object-contain"
                 style={{ background: "#fff" }}
                 initial={false}
                 animate={{ opacity: k === i ? 1 : 0, scale: k === i ? 1 : 0.97 }}
