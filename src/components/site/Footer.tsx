@@ -209,9 +209,6 @@ export function Footer({ threaded = false, compact = false }: { threaded?: boole
                 </svg>
               </span>
             </Magnetic>
-            <a href={`mailto:${SITE.email}`} className="label mt-3 block text-paper/40 transition-colors hover:text-accent">
-              Click to copy, or open your mail app →
-            </a>
           </div>
 
           <div data-anchor="signature" className={cn("relative w-[60vw] self-end md:mr-[2vw]", compact ? "md:w-[18vw]" : "md:w-[26vw]")} style={{ aspectRatio: `${SIG.w} / ${SIG.h}` }}>
