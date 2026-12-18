@@ -14,5 +14,5 @@ export const SITE = {
     { label: "LinkedIn", href: "https://www.linkedin.com/in/siddheshnagawade/" },
   ],
   rotating: ["worlds", "apps", "tools", "films", "stories"],
-  skills: ["Product design", "Game design", "Motion", "Interaction", "Storytelling", "Systems", "Tools"],
+  skills: ["Product design", "Game design", "Motion", "Interaction", "Storytelling", "User research", "Tools"],
 }

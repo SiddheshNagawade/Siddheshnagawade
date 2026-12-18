@@ -3,7 +3,7 @@ import { EXPO, useIntroDone, useMedia } from "@/lib/motion"
 import { HeroBurst } from "./HeroBurst"
 import { SITE } from "@/data/site"
 
-const LINES = ["I design what", "you see, and the", "system that makes", "it work"]
+const LINES = ["I design products", "end to end,", "from first sketch", "to last edge case"]
 
 export function Hero() {
   const ready = useIntroDone()
@@ -14,7 +14,7 @@ export function Hero() {
       <HeroBurst phone={!wide} />
       <h1
         className="absolute left-4 right-4 top-[38svh] z-10 select-none text-[11.5vw] font-[740] leading-[0.98] tracking-[-0.05em] text-ink md:left-[3vw] md:right-auto md:top-[24svh] md:text-[6.6vw]"
-        aria-label={`${SITE.name}: I design what you see, and the system that makes it work.`}
+        aria-label={`${SITE.name}: I design products end to end, from first sketch to last edge case.`}
       >
         {LINES.map((l, i) => (
           <span key={i} className="block overflow-hidden pb-[0.06em]" aria-hidden="true">
@@ -49,7 +49,7 @@ export function Hero() {
       >
         <p className="text-[clamp(18px,1.6vw,24px)] font-[620] tracking-[-0.02em]">{SITE.name}</p>
         <p className="label mt-2 text-muted">
-          Product &amp; systems design · {SITE.studying} · {SITE.year}
+          Product &amp; UX design · {SITE.studying} · {SITE.year}
         </p>
       </motion.div>
     </section>

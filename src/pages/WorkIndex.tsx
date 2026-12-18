@@ -26,7 +26,7 @@ export default function WorkIndex() {
 
   const list = cat === "all" ? columns().flat() : inCategory(cat)
   const title = cat === "all" ? "All work" : categoryOf(cat).label
-  const line = cat === "all" ? "Products, services and a game, each designed down to how it works." : categoryOf(cat).what
+  const line = cat === "all" ? "Product design, UX and a game, from research to working prototype." : categoryOf(cat).what
 
   return (
     <main className="relative bg-paper">
