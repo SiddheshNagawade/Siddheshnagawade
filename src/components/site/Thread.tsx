@@ -93,39 +93,45 @@ function measure(main: HTMLElement): Geo | null {
 
   const hh = hero.h
 
-  /* ---- A: from the name down to the work strip ---------------------------- */
+  /* ---- A: from the full stop down to the work strip ----------------------- */
+  // The line keeps to the empty margins and gaps: it never crosses a word or
+  // a project picture. It loops once round the portrait, underlines the last
+  // line of the About sentence, and drops into the work.
   const A = new Route()
   A.to([dot.cx, dot.cy])
-  if (phone) {
-    const c: Pt = [W * 0.74, hero.y + hh * 0.6]
-    const r = W * 0.1
-    A.to([Math.min(dot.cx + W * 0.04, W * 0.94), dot.cy + hh * 0.07], [c[0] + r * 1.3, c[1] - r * 1.4])
-    A.over(vh * 0.16, loop(c[0], c[1], r, r * 1.1, -0.5, Math.PI * 2 + 0.2, 12))
-    A.to([W * 0.86, hero.y + hh * 0.86], [W * 0.84, hero.b])
-  } else {
-    const c: Pt = [W * 0.8, hero.y + hh * 0.74]
-    const r = Math.min(W * 0.055, hh * 0.1)
-    A.to([Math.min(dot.cx + W * 0.04, W * 0.95), dot.cy + hh * 0.06], [c[0] + r * 1.6, c[1] - r * 1.7])
-    A.over(vh * 0.14, loop(c[0], c[1], r * 1.05, r, -0.6, Math.PI * 2 + 0.3, 12))
-    A.to([W * 0.74, hero.y + hh * 0.94], [W * 0.7, hero.b])
-  }
 
-  // About: a loop round the little photo, then underline "clicks"
-  const ar = Math.max(avatar.w, avatar.h)
-  const ringX = ar * 0.95
-  const ringY = ar * 0.92
+  // the portrait: a loop that hugs the tall card, sitting a touch high so it
+  // stays clear of the words beside it
+  const cx = avatar.cx
+  const cy = avatar.cy - avatar.h * 0.06
+  const rx = avatar.w * 0.92
+  const ry = avatar.h * 0.68
+  const last = clicks.b + Math.max(4, clicks.h * 0.06)
+
   if (phone) {
-    A.to([W * 0.8, about.y + (avatar.y - about.y) * 0.5], [avatar.cx + ringX * 1.2, avatar.cy - ringY * 1.3])
-    A.over(vh * 0.12, loop(avatar.cx, avatar.cy, ringX, ringY, -0.9, -Math.PI * 2 - 0.5, 12, 0.05))
-    A.to([W * 0.965, avatar.b + ar * 1.6], [W * 0.97, clicks.y - clicks.h * 0.6], [clicks.r + clicks.w * 0.25, clicks.b + 2])
-    A.over(vh * 0.1, [[clicks.cx, clicks.b + 4], [clicks.x - clicks.w * 0.15, clicks.b + 1]])
-    A.to([W * 0.3, clicks.b + (wIn.y - clicks.b) * 0.45], [wIn.x - W * 0.05, wIn.y - (wIn.y - clicks.b) * 0.15], [wIn.x, wIn.y])
+    // hero: straight down the right edge, past the pictures
+    A.to([Math.min(dot.cx + W * 0.06, W * 0.9), dot.cy + hh * 0.03], [W * 0.955, dot.cy + hh * 0.12], [W * 0.97, hero.b])
+    // about: down the right margin to the portrait, round it
+    A.to([W * 0.975, about.y + (avatar.y - about.y) * 0.5], [cx + rx * Math.cos(-0.5), cy + ry * Math.sin(-0.5)])
+    A.over(vh * 0.12, loop(cx, cy, rx, ry, -0.5, -Math.PI * 2 - 0.6, 14, 0.04))
+    // back down the right margin to below the last line, underline "clicks" right to left
+    A.to([W * 0.978, avatar.b + avatar.h * 0.4], [W * 0.978, clicks.y], [W * 0.95, last + clicks.h * 0.3], [clicks.r + W * 0.03, last + 3])
+    A.over(vh * 0.1, [[clicks.cx, last + 3], [clicks.x - W * 0.005, last + 2]])
+    // then down the left margin, past the facts, into the work
+    A.to([W * 0.022, last + (about.b - last) * 0.25], [W * 0.022, about.b - vh * 0.05], [wIn.x, wIn.y - vh * 0.02], [wIn.x, wIn.y])
   } else {
-    A.to([W * 0.62, about.y + (avatar.y - about.y) * 0.35], [avatar.cx + ringX * 1.4, avatar.cy - ringY * 1.25])
-    A.over(vh * 0.12, loop(avatar.cx, avatar.cy, ringX, ringY, -0.8, Math.PI * 2 - 0.5, 12, 0.05))
-    A.to([avatar.x - ar * 2.5, avatar.y - ar * 0.6], [W * 0.032, avatar.b + ar * 1.2], [W * 0.026, clicks.y - clicks.h * 0.4], [clicks.x - clicks.w * 0.35, clicks.b + 1])
-    A.over(vh * 0.12, [[clicks.cx, clicks.b + 4], [clicks.r + clicks.w * 0.12, clicks.b]])
-    A.to([W * 0.78, clicks.b + (wIn.y - clicks.b) * 0.5], [wIn.x, wIn.y - (wIn.y - clicks.b) * 0.12], [wIn.x, wIn.y])
+    // hero: under the sentence and out through the gap before the pictures
+    A.to([dot.cx + W * 0.05, dot.cy + hh * 0.05], [W * 0.42, hero.y + hh * 0.8], [W * 0.585, hero.b])
+    // about: in from above, round the portrait from its top right
+    const a0 = -0.8
+    A.to([W * 0.57, about.y + (avatar.y - about.y) * 0.45], [cx + rx * 1.15 * Math.cos(a0), cy + ry * 1.15 * Math.sin(a0)])
+    A.over(vh * 0.13, loop(cx, cy, rx, ry, a0, -Math.PI * 2 - 1.75, 16, 0.04))
+    // out to the left, down the left margin, then underline the last line
+    const x0 = W * 0.012
+    A.to([Math.max(x0, avatar.x - avatar.w * 1.6), avatar.y - avatar.h * 0.15], [x0, avatar.cy + avatar.h * 0.4], [x0, clicks.y - clicks.h * 0.1], [W * 0.06, last + 4])
+    A.over(vh * 0.14, [[W * 0.18, last + 2], [clicks.x, last + 3], [clicks.cx, last + 2], [clicks.r + W * 0.01, last + 1]])
+    // on to the right margin, down past the facts, into the work
+    A.to([W * 0.93, last + (about.b - last) * 0.15], [W * 0.965, last + (about.b - last) * 0.55], [W * 0.94, about.b - vh * 0.02], [wIn.x, wIn.y - vh * 0.02], [wIn.x, wIn.y])
   }
 
   /* ---- B: from the work stage to the signature ---------------------------- */
