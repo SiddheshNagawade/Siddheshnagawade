@@ -4,6 +4,8 @@ import { Hero } from "@/components/site/Hero"
 import { About } from "@/components/site/About"
 import { Works } from "@/components/site/Works"
 import { Footer } from "@/components/site/Footer"
+import { Choose } from "@/components/site/Choose"
+import { Toolbox } from "@/components/site/Toolbox"
 import { Thread } from "@/components/site/Thread"
 import { scrollToId } from "@/lib/motion"
 
@@ -14,7 +16,7 @@ import { scrollToId } from "@/lib/motion"
 export default function Home() {
   const { hash } = useLocation()
   useEffect(() => {
-    document.title = "Siddhesh Nagawade — Designer"
+    document.title = "Siddhesh Nagawade · Designer"
     if (hash) window.setTimeout(() => scrollToId(hash.slice(1), true), 60)
   }, [hash])
 
@@ -23,7 +25,9 @@ export default function Home() {
       <Thread />
       <Hero />
       <About />
+      <Toolbox />
       <Works />
+      <Choose />
       <Footer threaded />
     </main>
   )

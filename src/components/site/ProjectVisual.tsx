@@ -21,6 +21,8 @@ export function ProjectVisual({ p, className }: { p: Project; className?: string
       return <Film p={p} className={className} />
     case "screen":
       return <Screen p={p} className={className} />
+    case "image":
+      return <Cover p={p} className={className} />
     default:
       return <Sheet p={p} className={className} />
   }
@@ -201,6 +203,19 @@ function Sheet({ p, className }: { p: Project; className?: string }) {
           <ArtCover art={p.art} seed={p.seed} w={480} h={360} />
         </div>
       </div>
+    </div>
+  )
+}
+
+/** A real picture of the work, on the project's own colour. */
+function Cover({ p, className }: { p: Project; className?: string }) {
+  return (
+    <div className={cn("group relative aspect-[16/11] w-full overflow-hidden rounded-[1.4rem]", className)} style={{ background: p.tint ?? "#e8e8e4" }}>
+      {p.cover ? (
+        <img src={p.cover} alt={p.title} className={cn("absolute inset-0 h-full w-full object-cover", hoverLift)} loading="lazy" decoding="async" />
+      ) : (
+        <ArtCover art={p.art} seed={p.seed} w={640} h={440} />
+      )}
     </div>
   )
 }

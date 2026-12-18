@@ -8,18 +8,16 @@ import { useMedia } from "@/lib/motion"
 type Pos = { x: number; y: number; r: number }
 
 const FOLDERS = [
-  { id: "games", label: "Games & Worlds", art: "verdant" as const, seed: 4, tone: "light" as const, place: "bottom-left" as const },
-  { id: "product", label: "Product & UX", art: "glacier" as const, seed: 9, tone: "light" as const, place: "top-left" as const },
-  { id: "film", label: "Motion & Film", art: "ember" as const, seed: 11, tone: "dark" as const, place: "top-right" as const },
-  { id: "tools", label: "Tools I built", art: "dusk" as const, seed: 2, tone: "dark" as const, place: "bottom-left" as const },
+  { id: "product", label: "Product design", art: "glacier" as const, seed: 9, tone: "light" as const, place: "top-left" as const },
+  { id: "digital", label: "UI / UX", art: "dusk" as const, seed: 2, tone: "dark" as const, place: "top-right" as const },
+  { id: "games", label: "Game design", art: "verdant" as const, seed: 4, tone: "light" as const, place: "bottom-left" as const },
 ]
 
 /** Where everything lands, in % of the desk. Desktop, then phone. */
 const LAYOUT: Record<string, { d: Pos; m: Pos }> = {
   games: { d: { x: 5, y: 24, r: -4 }, m: { x: 3, y: 9, r: -3 } },
   product: { d: { x: 35, y: 9, r: 3 }, m: { x: 16, y: 27, r: 3 } },
-  film: { d: { x: 66, y: 27, r: -2 }, m: { x: 2, y: 50, r: -2 } },
-  tools: { d: { x: 22, y: 57, r: 5 }, m: { x: 14, y: 70, r: 4 } },
+  digital: { d: { x: 66, y: 27, r: -2 }, m: { x: 2, y: 50, r: -2 } },
   noteB: { d: { x: 62, y: 66, r: 5 }, m: { x: 40, y: 88, r: 5 } },
 }
 
@@ -88,7 +86,7 @@ export function Desk() {
   const width = phone ? 250 : 300
 
   const filesFor = (folder: string): FolderFile[] =>
-    PROJECTS.filter((p) => p.folder === folder).map((p) => ({
+    PROJECTS.filter((p) => p.folder === folder || p.also?.includes(folder as never)).map((p) => ({
       name: p.title,
       meta: p.year.split(" ")[0],
       art: p.art,

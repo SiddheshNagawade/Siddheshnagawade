@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion"
 import { useEffect, useRef, useState } from "react"
 import { useLocation, useSearchParams } from "react-router-dom"
-import { ArtCover } from "./bits"
+import { Thumb } from "./bits"
 import { useGo } from "./Transition"
 import { CATEGORIES, categoryOf, getProject, inCategory, PROJECTS, type Category } from "@/data/projects"
 import { EXPO, useIntroDone, useMedia } from "@/lib/motion"
@@ -10,7 +10,8 @@ import { cn } from "@/lib/utils"
 type Pick = Category | "all"
 
 /**
- * The way around the work, on every work page: the groups, always in reach.
+ * The way around the work, on every work page and on Play: the groups,
+ * always in reach, with Play as a small pill of its own tied to the end.
  * On the index a group filters the list. Inside a project a group opens a
  * small menu of its projects, so the next one is two clicks away.
  * Phones get it at the bottom, under the thumb; big screens at the top.
@@ -26,9 +27,10 @@ export function WorkBar() {
   const [atEnd, setAtEnd] = useState(false)
 
   const onIndex = pathname === "/work"
+  const onPlay = pathname === "/play"
   const slug = pathname.startsWith("/work/") ? decodeURIComponent(pathname.slice(6)) : null
   const current = slug ? getProject(slug) ?? PROJECTS[0] : undefined
-  const show = onIndex || !!current
+  const show = onIndex || !!current || onPlay
 
   useEffect(() => setOpen(null), [pathname])
 
@@ -60,13 +62,17 @@ export function WorkBar() {
 
   if (!show) return null
 
-  const chosen: Pick | undefined = onIndex ? ((params.get("c") as Category | null) ?? "all") : current?.folder
+  const chosen: Pick | undefined = onIndex ? ((params.get("c") as Category | null) ?? "all") : onPlay ? undefined : current?.folder
   const items: { id: Pick; short: string; n: number }[] = [
     { id: "all", short: "All", n: PROJECTS.length },
     ...CATEGORIES.map((c) => ({ id: c.id as Pick, short: c.short, n: inCategory(c.id).length })),
   ]
 
   const pick = (c: Pick) => {
+    if (onPlay) {
+      go(c === "all" ? "/work" : `/work?c=${c}`, c === "all" ? "All work" : categoryOf(c).label)
+      return
+    }
     if (onIndex) {
       setParams(c === "all" ? {} : { c }, { replace: true })
       return
@@ -86,6 +92,7 @@ export function WorkBar() {
       transition={{ duration: 0.7, ease: EXPO }}
     >
       <div ref={ref} className="pointer-events-auto relative">
+        <div className="flex items-center">
         <nav aria-label="Work, by category" className="flex items-center gap-0.5 rounded-full bg-ink p-1 text-paper shadow-[0_10px_30px_-12px_rgba(0,0,0,0.45)]">
           {items.map((it) => {
             const on = chosen === it.id
@@ -110,6 +117,22 @@ export function WorkBar() {
             )
           })}
         </nav>
+
+        {/* Play: its own small pill, tied to the bar by a short thread */}
+        <span aria-hidden="true" className="h-[2px] w-2.5 bg-ink sm:w-3.5" />
+        <button
+          type="button"
+          onClick={() => !onPlay && go("/play", "Play")}
+          aria-current={onPlay ? "page" : undefined}
+          className="label relative flex h-9 items-center gap-1.5 rounded-full bg-ink px-3 text-paper shadow-[0_10px_30px_-12px_rgba(0,0,0,0.45)] transition-colors duration-300 hover:text-paper"
+        >
+          {onPlay ? <motion.span layoutId="workbar-play" className="grain-fill absolute inset-[3px] rounded-full" /> : null}
+          <svg viewBox="0 0 24 24" className={cn("relative h-3 w-3", onPlay ? "text-accent-ink" : "text-accent")} fill="currentColor" aria-hidden="true">
+            <path d="M7 4.5v15l12-7.5z" />
+          </svg>
+          <span className={cn("relative", onPlay ? "text-accent-ink" : "text-paper/80")}>Play</span>
+        </button>
+        </div>
 
         {/* inside a project: the projects of a group */}
         <AnimatePresence>
@@ -138,11 +161,11 @@ export function WorkBar() {
                           className="group flex w-full items-center gap-3 rounded-[0.9rem] p-2 text-left transition-colors duration-200 hover:bg-paper/8 disabled:cursor-default disabled:hover:bg-transparent"
                         >
                           <span className="relative block h-10 w-14 shrink-0 overflow-hidden rounded-md">
-                            <ArtCover art={p.art} seed={p.seed} w={112} h={80} />
+                            <Thumb p={p} w={112} h={80} />
                           </span>
                           <span className="min-w-0 flex-1">
-                            <span className="block truncate text-[16px] font-[620] leading-tight tracking-[-0.02em]">{p.title}</span>
-                            <span className="label block truncate text-paper/45">{p.kind}</span>
+                            <span className="block text-[15px] font-[600] leading-tight tracking-[-0.02em]">{p.hook}</span>
+                            <span className="label block truncate text-paper/45">{p.title} · {p.kind}</span>
                           </span>
                           {here ? (
                             <span className="label shrink-0 text-paper/45">Here</span>

@@ -6,13 +6,25 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check": "node scripts/check-site.mjs"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource-variable/baloo-2": "^5.3.1",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource-variable/cinzel": "^5.3.1",
+    "@fontsource-variable/cormorant-garamond": "^5.3.1",
+    "@fontsource-variable/fraunces": "^5.3.2",
     "@fontsource-variable/inter-tight": "^5.3.1",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/league-spartan": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@fontsource-variable/outfit": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
     "@fontsource/departure-mono": "^5.2.2",
+    "@fontsource/dm-serif-display": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/instrument-serif": "^5.3.1",
     "clsx": "^2.1.1",
     "framer-motion": "^15.0.1",

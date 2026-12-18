@@ -1,4 +1,4 @@
-import { motion } from "framer-motion"
+import { animate, motion, useMotionValue } from "framer-motion"
 import { useEffect, useState } from "react"
 import { EXPO, INOUT, lockScroll, reducedMotion } from "@/lib/motion"
 import { SIG, SIG_D } from "@/lib/thread"
@@ -13,9 +13,44 @@ function logoBox() {
 }
 
 /**
+ * How much of what the first screen needs has arrived (0 to 1): the fonts and
+ * the pictures near the top of the page that's rendering under the curtain.
+ * Gives up waiting after a while so a slow network never traps anyone.
+ */
+function useFirstScreenReady(maxWait: number) {
+  const [frac, setFrac] = useState(0)
+  useEffect(() => {
+    let alive = true
+    const t0 = performance.now()
+    const tick = () => {
+      if (!alive) return
+      const near = [...document.querySelectorAll<HTMLImageElement>("main img")].filter((im) => {
+        const r = im.getBoundingClientRect()
+        return r.top < window.innerHeight * 2.2 && r.width > 0
+      })
+      near.forEach((im) => (im.loading = "eager"))
+      const done = near.filter((im) => im.complete).length
+      const fonts = document.fonts.status === "loaded" ? 1 : 0
+      const f = near.length ? (done / near.length) * 0.85 + fonts * 0.15 : fonts
+      const late = performance.now() - t0 > maxWait
+      setFrac(late ? 1 : f)
+      if (f < 1 && !late) window.setTimeout(tick, 120)
+    }
+    // give the page a moment to render under the curtain before counting
+    const t = window.setTimeout(tick, 150)
+    return () => {
+      alive = false
+      window.clearTimeout(t)
+    }
+  }, [maxWait])
+  return frac
+}
+
+/**
  * The first thing you see: the textured line signs my name, quick and loose,
  * then the signature shrinks into the corner to become the logo while the
- * dark curtain lifts. Shorter on a second visit.
+ * dark curtain lifts. Shorter on a second visit. The pen only moves as fast
+ * as the page arrives, so when the curtain lifts there's nothing left to pop in.
  */
 export function Loader({ onDone }: { onDone: () => void }) {
   const [quick] = useState(() => sessionStorage.getItem("sn-intro") === "1" || reducedMotion())
@@ -32,15 +67,31 @@ export function Loader({ onDone }: { onDone: () => void }) {
   const sign = quick ? 0.55 : 1.35
   const fly = quick ? 0.6 : 0.95
 
+  const ready = useFirstScreenReady(quick ? 3500 : 7000)
+  // the pen: never ahead of the clock, never ahead of the page
+  const ink = useMotionValue(0)
+  const [clock, setClock] = useState(0)
   useEffect(() => {
     lockScroll(true)
-    const t1 = window.setTimeout(() => setPhase("fly"), (sign + (quick ? 0.1 : 0.3)) * 1000)
-    const t2 = window.setTimeout(() => setPhase("lift"), (sign + (quick ? 0.25 : 0.5)) * 1000)
+    const c = animate(0, 1, { duration: sign, ease: [0.42, 0, 0.22, 1], onUpdate: setClock })
+    return () => c.stop()
+  }, [sign])
+  useEffect(() => {
+    const target = Math.min(clock, 0.12 + ready * 0.88)
+    const a = animate(ink, target, { duration: 0.35, ease: "linear" })
+    return () => a.stop()
+  }, [clock, ready, ink])
+  const signed = clock >= 1 && ready >= 1
+  useEffect(() => {
+    if (!signed) return
+    // let the pen finish its last stroke and the dot land, then go
+    const t1 = window.setTimeout(() => setPhase("fly"), (quick ? 0.35 : 0.6) * 1000)
+    const t2 = window.setTimeout(() => setPhase("lift"), (quick ? 0.5 : 0.8) * 1000)
     return () => {
       window.clearTimeout(t1)
       window.clearTimeout(t2)
     }
-  }, [sign, quick])
+  }, [signed, quick])
 
   const h = (geo.logo.w * SIG.h) / SIG.w
   const placed = phase === "sign" ? { x: geo.x, y: geo.y, scale: geo.k } : { x: geo.logo.x, y: geo.logo.y, scale: 1 }
@@ -64,9 +115,8 @@ export function Loader({ onDone }: { onDone: () => void }) {
           strokeWidth={11}
           strokeLinecap="round"
           strokeLinejoin="round"
-          initial={{ pathLength: white ? 1 : 0 }}
-          animate={{ pathLength: 1 }}
-          transition={{ duration: sign, ease: [0.42, 0, 0.22, 1] }}
+          style={white ? undefined : { pathLength: ink }}
+          initial={white ? { pathLength: 1 } : undefined}
         />
         <motion.circle
           cx={SIG.dot[0]}
@@ -75,8 +125,8 @@ export function Loader({ onDone }: { onDone: () => void }) {
           fill={white ? "#fff" : GRAIN}
           style={{ transformBox: "fill-box", transformOrigin: "center" }}
           initial={{ scale: white ? 1 : 0 }}
-          animate={{ scale: 1 }}
-          transition={{ delay: sign * 0.96, type: "spring", stiffness: 520, damping: 13 }}
+          animate={{ scale: white || signed ? 1 : 0 }}
+          transition={{ delay: white ? 0 : 0.25, type: "spring", stiffness: 520, damping: 13 }}
         />
       </svg>
     </motion.div>

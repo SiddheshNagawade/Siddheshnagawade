@@ -1,12 +1,38 @@
-import { motion, useScroll, useSpring, useTransform } from "framer-motion"
+import { motion, useScroll, useTransform } from "framer-motion"
 import { useEffect, useRef } from "react"
 import { useParams } from "react-router-dom"
-import { ArtCover, RollText } from "@/components/site/bits"
+import { ArtCover, Thumb, RollText } from "@/components/site/bits"
 import { ProjectVisual } from "@/components/site/ProjectVisual"
 import { useGo } from "@/components/site/Transition"
 import { Footer } from "@/components/site/Footer"
 import { PROJECTS, getProject, type Project } from "@/data/projects"
 import { EXPO, useIntroDone } from "@/lib/motion"
+import { getCase } from "@/data/cases"
+import type { CaseStudy as Case, Chapter as CaseChapter } from "@/data/cases/types"
+import { BlockView, MotionCtx, ZoomProvider } from "@/components/site/case/Blocks"
+import { ChapterDial } from "@/components/site/case/ChapterDial"
+import type { Skin } from "@/data/cases/types"
+import type { CSSProperties } from "react"
+
+/** A project's skin as CSS variables: the whole page (and the menus on it) recolours. */
+function skinVars(k?: Skin): CSSProperties | undefined {
+  if (!k) return undefined
+  // the site keeps its own colours on every page; a project brings its
+  // type, its corners and its own elements, not a new paint job
+  return {
+    ["--case-display" as string]: k.display,
+    ["--case-body" as string]: k.body ?? "var(--font-sans)",
+    ["--case-radius" as string]: k.radius ?? "1rem",
+  }
+}
+
+function Second({ text, skin }: { text: string; skin?: Skin }) {
+  const m = skin?.second ?? "wide"
+  if (m === "italic") return <span className="italic font-[400] tracking-[-0.02em]">{text}</span>
+  if (m === "accent") return <span className="text-accent">{text}</span>
+  if (m === "outline") return <span className="outline-type">{text}</span>
+  return <span className={skin ? "font-[300] opacity-80" : "f-wide font-[300] tracking-[-0.03em]"}>{text}</span>
+}
 import { cn } from "@/lib/utils"
 
 /**
@@ -110,9 +136,86 @@ function Chapter({ c, i, p }: { c: (typeof CHAPTERS)[number]; i: number; p: Proj
   )
 }
 
+const TEXTY = new Set(["text", "list", "quote", "note"])
+const PAIRS = new Set(["img", "row", "stats", "pairs", "palette", "compare", "links", "custom"])
+
+/** Words next to the picture they describe, so you read and look at once. */
+function groupBlocks(blocks: CaseChapter["blocks"]) {
+  const out: CaseChapter["blocks"][] = []
+  for (let k = 0; k < blocks.length; k++) {
+    const a = blocks[k]
+    const b = blocks[k + 1]
+    if (b && TEXTY.has(a.t) && PAIRS.has(b.t) && !(b.t === "custom" && b.bleed)) {
+      out.push([a, b])
+      k++
+    } else out.push([a])
+  }
+  return out
+}
+
+/* each chapter sits a little differently inside one calm column */
+const INDENTS = [0, 6, 2, 9, 4, 7, 1, 5]
+
+function RealChapter({ c, i, skin }: { c: CaseChapter; i: number; skin?: Skin }) {
+  const indent = INDENTS[i % INDENTS.length]
+  return (
+    <section id={c.id} className="relative py-[8vh] md:py-[10vh]">
+      <div className="relative mx-auto max-w-[1180px] px-5 md:pl-[88px] md:pr-10">
+        <div className="relative" style={{ paddingLeft: `calc(${indent}% * var(--k))` }}>
+          <span className="outline-type pointer-events-none absolute -top-[0.3em] left-[-0.05em] select-none text-[34vw] font-[800] leading-none tracking-[-0.08em] text-ink/10 md:text-[min(15vw,220px)]">
+            {String(i + 1).padStart(2, "0")}
+          </span>
+          <h2
+            className={cn("case-display relative text-[13vw] leading-[0.9] md:text-[min(5.4vw,80px)]", skin?.upper && "uppercase")}
+            style={{ fontWeight: skin?.titleWeight ?? 720, letterSpacing: skin?.titleTracking ?? "-0.065em" }}
+          >
+            <motion.span className="block" initial={{ y: 40, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }} transition={{ duration: 1, ease: EXPO }}>
+              {c.a} <Second text={c.b} skin={skin} />
+            </motion.span>
+          </h2>
+        </div>
+        <div className="relative mt-8 space-y-14 md:mt-12 md:space-y-[14vh]">
+          {groupBlocks(c.blocks).map((g, j) =>
+            g.length === 2 ? (
+              <div key={j} className={cn("grid items-start gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-14", (i + j) % 2 && "md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]")}>
+                <div className={cn("md:sticky md:top-[24vh]", (i + j) % 2 && "md:order-2")}>
+                  <BlockView b={g[0]} />
+                </div>
+                <div className="md:[&_figure]:!ml-0 md:[&_figure]:!w-full">
+                  <BlockView b={g[1]} />
+                </div>
+              </div>
+            ) : (
+              <div key={j} className={TEXTY.has(g[0].t) ? "max-w-[640px] md:ml-[12%]" : ""}>
+                <BlockView b={g[0]} />
+              </div>
+            ),
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function CaseHero({ k }: { k: Case }) {
+  const ready = useIntroDone()
+  return (
+    <motion.div initial={{ opacity: 0, y: 80 }} animate={ready ? { opacity: 1, y: 0 } : undefined} transition={{ duration: 1.3, ease: EXPO, delay: 0.35 }}>
+      <div className="overflow-hidden rounded-[1.6rem] bg-night p-2 md:p-3">
+        {k.hero.video ? (
+          <video src={k.hero.video} poster={k.hero.src} autoPlay muted loop playsInline className="block w-full rounded-[1.1rem]" style={{ aspectRatio: k.hero.ratio }} />
+        ) : (
+          <img src={k.hero.src} alt={k.hero.alt} className="block w-full rounded-[1.1rem]" />
+        )}
+      </div>
+    </motion.div>
+  )
+}
+
 export default function CaseStudy() {
   const { slug } = useParams()
   const p = getProject(slug) ?? PROJECTS[0]
+  const k = getCase(p.slug)
   const index = PROJECTS.indexOf(p)
   const next = PROJECTS[(index + 1) % PROJECTS.length]
   const prev = PROJECTS[(index - 1 + PROJECTS.length) % PROJECTS.length]
@@ -122,36 +225,81 @@ export default function CaseStudy() {
   const bodyRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    document.title = `${p.title} — Siddhesh Nagawade`
+    document.title = `${p.title} · Siddhesh Nagawade`
   }, [p.title])
+
+  // once the page is up, quietly fetch every picture further down, a few at
+  // a time, so nothing is still blank when you scroll to it
+  useEffect(() => {
+    if (!ready) return
+    let alive = true
+    const t = window.setTimeout(async () => {
+      const srcs = [...new Set([...document.querySelectorAll<HTMLImageElement>("main img")].map((im) => im.currentSrc || im.src).filter(Boolean))]
+      for (let k = 0; k < srcs.length && alive; k += 4) {
+        await Promise.all(
+          srcs.slice(k, k + 4).map(
+            (src) =>
+              new Promise<void>((done) => {
+                const im = new Image()
+                im.onload = im.onerror = () => done()
+                im.src = src
+              }),
+          ),
+        )
+      }
+    }, 600)
+    return () => {
+      alive = false
+      window.clearTimeout(t)
+    }
+  }, [ready, p.slug])
 
   const { scrollYProgress: heroP } = useScroll({ target: heroRef, offset: ["start start", "end start"] })
   const coverY = useTransform(heroP, [0, 1], [0, 140])
   const coverR = useTransform(heroP, [0, 1], [-2, 4])
-  const { scrollYProgress: bodyP } = useScroll({ target: bodyRef, offset: ["start center", "end center"] })
-  const read = useSpring(bodyP, { stiffness: 120, damping: 30 })
 
-  const words = p.title.split(" ")
+  // short names get a word per line; long titles are packed into a few lines
+  // and set smaller, so the hero doesn't push everything below the fold
+  const words = (() => {
+    const w = p.title.split(" ")
+    if (w.length <= 2) return w
+    const lines: string[] = []
+    for (const x of w) {
+      const last = lines[lines.length - 1]
+      if (last && (last + " " + x).length <= 14) lines[lines.length - 1] = last + " " + x
+      else lines.push(x)
+    }
+    return lines
+  })()
+  const long = p.title.split(" ").length > 2
 
   return (
-    <main className="bg-paper [--k:0.4] md:[--k:1]">
-      {/* reading line, left edge */}
-      <div className="pointer-events-none fixed left-3 top-1/2 z-40 hidden h-[56vh] -translate-y-1/2 md:block">
-        <div className="absolute left-0 top-0 h-full w-[2px] rounded-full bg-ink/10" />
-        <motion.div className="absolute left-0 top-0 h-full w-[2px] origin-top rounded-full bg-accent" style={{ scaleY: read }} />
-      </div>
+    <main className={cn("case-body relative bg-paper [--k:0.4] md:[--k:1]", false)} style={skinVars(k?.skin)}>
+      {k?.backdrop ? <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">{k.backdrop}</div> : null}
+      <ChapterDial chapters={(k ? k.chapters : CHAPTERS).map((c) => ({ id: c.id, label: `${c.a} ${c.b}` }))} />
 
       <section ref={heroRef} className="relative min-h-[100svh] overflow-hidden px-4 pb-[10vh] pt-[18vh] md:px-[3vw]">
         <div className="label flex flex-wrap gap-x-6 gap-y-1 text-muted">
           <span>Case {String(index + 1).padStart(2, "0")}</span>
           <span>{p.kind}</span>
         </div>
+        <motion.p
+          className="relative z-10 mt-4 max-w-[30ch] text-[22px] font-[640] leading-[1.15] tracking-[-0.025em] md:text-[2vw]"
+          initial={{ opacity: 0, y: 16 }}
+          animate={ready ? { opacity: 1, y: 0 } : undefined}
+          transition={{ duration: 0.9, ease: EXPO, delay: 0.05 }}
+        >
+          {p.hook}
+        </motion.p>
 
-        <h1 className="relative z-10 mt-6 text-[17vw] font-[780] leading-[0.8] tracking-[-0.075em] md:text-[13vw]">
+        <h1
+          className={cn("case-display relative z-10 mt-6 leading-[0.82]", long ? "text-[12vw] md:text-[6.6vw]" : "text-[17vw] md:text-[13vw]", k?.skin?.upper && "uppercase")}
+          style={{ fontWeight: k?.skin?.titleWeight ?? 780, letterSpacing: k?.skin?.titleTracking ?? "-0.075em" }}
+        >
           {words.map((w, i) => (
-            <span key={i} className="block overflow-hidden pb-[0.04em]" style={{ marginLeft: i ? "14vw" : 0 }}>
+            <span key={i} className="block overflow-hidden pb-[0.04em]" style={{ marginLeft: i ? (long ? `${i * 4}vw` : "14vw") : 0 }}>
               <motion.span
-                className={cn("block", i % 2 === 1 && "f-wide font-[300] tracking-[-0.035em]")}
+                className={cn("block", i % 2 === 1 && (k?.skin ? "font-[300] opacity-80" : "f-wide font-[300] tracking-[-0.035em]"))}
                 initial={{ y: "105%" }}
                 animate={ready ? { y: "0%" } : undefined}
                 transition={{ duration: 1.1, ease: EXPO, delay: 0.1 + i * 0.08 }}
@@ -168,15 +316,15 @@ export default function CaseStudy() {
           animate={ready ? { opacity: 1, y: 0 } : undefined}
           transition={{ duration: 1, ease: EXPO, delay: 0.5 }}
         >
-          {p.line}
-          <span className="mt-3 block f-wide font-[300] text-[1.1em] text-ink/60">— {p.note}</span>
+          {k ? k.intro : p.line}
+          <span className="mt-3 block f-wide font-[300] text-[1.1em] text-ink/60">{p.note}</span>
         </motion.p>
 
         <div className="relative mt-[8vh] md:flex md:items-start md:gap-[5vw]">
-          <motion.div style={{ y: coverY, rotate: coverR }} className={cn("relative z-0 md:ml-[10vw]", p.shape === "reel" ? "w-[60vw] md:w-[24vw]" : p.shape === "film" ? "md:w-[70vw]" : "md:w-[56vw]")}>
+          <motion.div style={{ y: coverY, rotate: coverR }} className={cn("relative z-0 md:ml-[10vw]", k ? "md:w-[60vw]" : p.shape === "reel" ? "w-[60vw] md:w-[24vw]" : p.shape === "film" ? "md:w-[70vw]" : "md:w-[56vw]")}>
             <motion.div initial={{ opacity: 0, y: 80 }} animate={ready ? { opacity: 1, y: 0 } : undefined} transition={{ duration: 1.3, ease: EXPO, delay: 0.35 }}>
-              <div className={p.shape === "landscape" || p.shape === "film" || p.shape === "devices" || p.shape === "screen" ? "rounded-[1.6rem] bg-night p-3 md:p-5" : ""}>
-                <ProjectVisual p={p} />
+              <div className={!k && (p.shape === "landscape" || p.shape === "film" || p.shape === "devices" || p.shape === "screen") ? "rounded-[1.6rem] bg-night p-3 md:p-5" : ""}>
+                {k ? k.heroNode ?? <CaseHero k={k} /> : <ProjectVisual p={p} />}
               </div>
             </motion.div>
           </motion.div>
@@ -187,9 +335,10 @@ export default function CaseStudy() {
               ["When", p.year],
               ["Tools", p.tools.join(" · ")],
               ["Focus", p.tags.join(", ")],
-            ].map(([k, v], i) => (
-              <motion.div key={k} style={{ marginLeft: `calc(${[0, 3, 1, 4][i]}vw * var(--k))` }} initial={{ opacity: 0, x: 20 }} animate={ready ? { opacity: 1, x: 0 } : undefined} transition={{ duration: 0.9, ease: EXPO, delay: 0.7 + i * 0.07 }}>
-                <dt className="label text-muted">{k}</dt>
+              ...(k?.facts ?? []),
+            ].map(([kk, v], i) => (
+              <motion.div key={kk} style={{ marginLeft: `calc(${[0, 3, 1, 4, 2, 0, 3, 1][i % 8]}vw * var(--k))` }} initial={{ opacity: 0, x: 20 }} animate={ready ? { opacity: 1, x: 0 } : undefined} transition={{ duration: 0.9, ease: EXPO, delay: 0.7 + i * 0.07 }}>
+                <dt className="label text-muted">{kk}</dt>
                 <dd className="mt-1 text-[16px] font-[550] tracking-[-0.01em]">{v}</dd>
               </motion.div>
             ))}
@@ -197,33 +346,42 @@ export default function CaseStudy() {
         </div>
       </section>
 
-      <div ref={bodyRef}>
-        {CHAPTERS.map((c, i) => (
-          <Chapter key={c.id} c={c} i={i} p={p} />
-        ))}
-      </div>
+      <MotionCtx.Provider value={k?.skin?.motion ?? "rise"}>
+      <ZoomProvider>
+        <div ref={bodyRef}>
+          {k ? k.chapters.map((c, i) => <RealChapter key={c.id} c={c} i={i} skin={k.skin} />) : CHAPTERS.map((c, i) => <Chapter key={c.id} c={c} i={i} p={p} />)}
+          {k?.credits ? <p className="label px-4 pb-[8vh] text-ink/50 md:ml-[16vw] md:px-0">{k.credits}</p> : null}
+        </div>
+      </ZoomProvider>
+      </MotionCtx.Provider>
 
       {/* next project */}
-      <section className="relative overflow-hidden bg-paper-2 px-4 py-[14vh] md:px-[3vw]">
+      <section className="relative overflow-hidden bg-paper-2 px-4 py-[10vh] md:px-[3vw]">
         <p className="label text-muted">Next up</p>
         <button
           type="button"
           onClick={() => go(`/work/${next.slug}`, next.title)}
           className="group relative mt-6 block w-full text-left"
         >
-          <span className="block text-[16vw] font-[780] leading-[0.82] tracking-[-0.075em] transition-transform duration-700 ease-[var(--ease-expo)] group-hover:translate-x-[2vw] md:text-[12vw]">
-            {next.title}
-          </span>
-          <span className="mt-4 flex items-center gap-4 md:ml-[30vw]">
-            <span className="f-wide font-[300] text-[22px] italic text-ink/60">{next.line}</span>
-          </span>
-          <span className="absolute right-0 top-0 hidden aspect-[4/3] w-[22vw] -rotate-3 overflow-hidden rounded-[1rem] opacity-0 transition-all duration-700 ease-[var(--ease-expo)] group-hover:rotate-2 group-hover:opacity-100 md:block">
-            <ArtCover art={next.art} seed={next.seed} w={360} h={270} />
+          <span className="grid items-center gap-6 md:grid-cols-[1fr_30vw] md:gap-[4vw]">
+            <span>
+              <span className="label block text-muted">
+                {next.title} · {next.kind.split(" · ")[0]}
+              </span>
+              <span className="mt-3 block text-[9vw] font-[760] leading-[1] tracking-[-0.045em] transition-transform duration-700 ease-[var(--ease-expo)] group-hover:translate-x-[1vw] md:text-[4.4vw]">
+                {next.hook} <span className="inline-block transition-transform duration-500 group-hover:-rotate-45">→</span>
+              </span>
+            </span>
+            <span className="relative block aspect-[16/11] overflow-hidden rounded-[1.2rem]" style={{ background: next.tint }}>
+              <span className="absolute inset-0 transition-transform duration-700 ease-[var(--ease-expo)] group-hover:scale-[1.04]">
+                <Thumb p={next} w={640} h={440} />
+              </span>
+            </span>
           </span>
         </button>
         <div className="mt-12 flex flex-wrap items-center gap-x-10 gap-y-3">
           <button type="button" onClick={() => go(`/work/${prev.slug}`, prev.title)} className="roll-host label text-ink/60 hover:text-ink">
-            <RollText text={`← ${prev.title}`} />
+            <RollText text={`← ${prev.hook}`} />
           </button>
           <button type="button" onClick={() => go("/work", "All work")} className="roll-host label text-ink/60 hover:text-ink">
             <RollText text="All work" />
@@ -231,7 +389,7 @@ export default function CaseStudy() {
         </div>
       </section>
 
-      <Footer />
+      <Footer compact />
     </main>
   )
 }

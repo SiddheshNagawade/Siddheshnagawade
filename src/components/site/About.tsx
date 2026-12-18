@@ -27,7 +27,7 @@ function Line({ children, from, delay = 0, className }: { children: ReactNode; f
 const FACTS = [
   { k: "Open to", v: SITE.openTo },
   { k: "Making now", v: "WildRoam, an open-world game" },
-  { k: "Toolbox", v: "Figma · Godot · React · Remotion" },
+  { k: "How I start", v: "A map of who does what, and what happens when something fails" },
 ]
 
 export function About() {
@@ -41,16 +41,16 @@ export function About() {
             <span data-anchor="about-avatar" className="relative mx-[0.14em] inline-block h-[0.8em] w-[0.8em] -rotate-6 overflow-hidden rounded-[0.2em] align-[-0.08em]">
               <ArtCover art={ME_ART} seed={5} w={140} h={140} />
             </span>
-            —
+            ,
           </Line>
           <Line from="right" delay={0.05} className="md:pl-[12vw]">
             a design student at <span className="f-wide font-[300]">IIT Roorkee</span>
           </Line>
           <Line from="left" delay={0.1} className="md:pl-[4vw]">
-            who makes games, tools &amp; films,
+            who follows a product past the screen,
           </Line>
           <Line from="right" delay={0.15} className="md:pl-[20vw]">
-            for the moment something{" "}
+            until the whole thing{" "}
             <span data-anchor="about-clicks" className="grain-text f-wide inline-block font-[850]">
               clicks.
             </span>

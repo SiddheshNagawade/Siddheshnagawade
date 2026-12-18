@@ -1,9 +1,9 @@
 import { motion, useMotionValue, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "framer-motion"
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { ProjectVisual } from "./ProjectVisual"
-import { ArtCover, RollText } from "./bits"
+import { RollText } from "./bits"
 import { useGo } from "./Transition"
-import { FEATURED, PROJECTS, type Project } from "@/data/projects"
+import { FEATURED, type Project } from "@/data/projects"
 import { getLenis, reducedMotion, scrollToY } from "@/lib/motion"
 import { READ, Track, addTimed, lineWidth, loop, type Pt } from "@/lib/thread"
 import { GRAIN } from "@/lib/grain"
@@ -19,10 +19,9 @@ import { cn } from "@/lib/utils"
  */
 
 const N = FEATURED.length
-const MORE = PROJECTS.filter((p) => !p.featured)
 /** The stage's timeline, in project-lengths: an intro, one per project, an outro. */
 const INTRO = 1
-const OUTRO = 1.1
+const OUTRO = 0.55
 const TOTAL = INTRO + N + OUTRO
 /** Scrolling per project-length, in screen heights. */
 const UNIT = 0.78
@@ -35,6 +34,7 @@ const WIDTH: Record<string, string> = {
   film: "w-[94vw] md:w-[min(62vw,118vh)]",
   screen: "w-[80vw] md:w-[min(42vw,74vh)]",
   sheet: "w-[80vw] md:w-[min(40vw,60vh)]",
+  image: "w-[88vw] md:w-[min(44vw,62vh)]",
 }
 
 /** The radius of the loop around each project number (the line's middle). */
@@ -142,27 +142,27 @@ function Caption({ p, i, prog, onOpen }: { p: Project; i: number; prog: MotionVa
 
   return (
     <>
-      <div className="pointer-events-none absolute left-4 top-[12svh] md:left-[3vw] md:top-[13svh]">
+      <div className="pointer-events-none absolute left-4 right-4 top-[12svh] md:left-[3vw] md:right-auto md:top-[13svh] md:w-[50vw]">
         <div className="overflow-hidden">
           <motion.p className="label text-muted" style={{ y, opacity: shown }}>
-            {String(i + 1).padStart(2, "0")} / {String(N).padStart(2, "0")}
+            {String(i + 1).padStart(2, "0")} / {String(N).padStart(2, "0")} · {p.title}
           </motion.p>
         </div>
-        <div className="overflow-hidden pb-[0.05em]">
-          <motion.h3 className="f-narrow mt-1 whitespace-nowrap text-[12.5vw] font-[820] leading-[0.86] tracking-[-0.03em] md:text-[7vw]" style={{ y, opacity: shown }}>
-            {p.title}
+        <div className="overflow-hidden pb-[0.08em]">
+          <motion.h3 className="mt-2 text-[8.4vw] font-[760] leading-[0.98] tracking-[-0.04em] text-balance md:text-[3.3vw]" style={{ y, opacity: shown }}>
+            {p.hook}
           </motion.h3>
         </div>
       </div>
       <motion.div
-        className="absolute left-4 right-4 top-[calc(12svh+16vw)] md:left-auto md:right-[3vw] md:top-[13.5svh] md:w-[24vw]"
+        className="pointer-events-auto absolute bottom-[14svh] left-4 right-4 md:bottom-auto md:left-auto md:right-[3vw] md:top-[13.5svh] md:w-[22vw]"
         style={{ opacity, filter, visibility }}
       >
         <p className="label text-muted">
           {p.kind} · {p.year}
         </p>
-        <p className="mt-2 text-[15px] leading-snug md:text-[17px]">{p.line}</p>
-        <button type="button" onClick={onOpen} className="roll-host label mt-3 hidden items-center gap-2 text-ink md:inline-flex">
+        <p className="mt-2 hidden text-[15px] leading-snug md:block md:text-[17px]">{p.line}</p>
+        <button type="button" onClick={onOpen} className="roll-host label mt-3 inline-flex items-center gap-2 text-ink">
           <span className="grain-fill h-2 w-2 rounded-full" />
           <RollText text="Open project →" />
         </button>
@@ -324,12 +324,6 @@ export function Works() {
   const rightX = useTransform(prog, [0, 0.9], ["0vw", "27vw"])
   const wordColor = useTransform(prog, [0.1, 0.85], ["#111110", "#e2e2de"])
 
-  // and at the end, the rest of the work
-  const moreOpacity = useTransform(prog, [TOTAL - 1.0, TOTAL - 0.62], [0, 1])
-  const moreY = useTransform(prog, [TOTAL - 1.0, TOTAL - 0.62], ["5vh", "0vh"])
-  const moreBlur = useTransform(prog, [TOTAL - 1.0, TOTAL - 0.62], ["blur(12px)", "blur(0px)"])
-  const moreVis = useTransform(moreOpacity, (o) => (o < 0.01 ? "hidden" : "visible"))
-
   return (
     <section id="work" ref={sectionRef} className="relative" style={{ height: `${(TOTAL * UNIT + 1) * 100}svh` }}>
       {/* where the page's line hands over, and takes back */}
@@ -362,46 +356,11 @@ export function Works() {
           ))}
         </div>
 
-        <div className="absolute inset-0 z-10">
+        <div className="pointer-events-none absolute inset-0 z-10">
           {FEATURED.map((p, i) => (
             <Caption key={p.slug} p={p} i={i} prog={prog} onOpen={() => go(`/work/${p.slug}`, p.title)} />
           ))}
         </div>
-
-        {/* the rest of the work */}
-        <motion.div
-          className="absolute left-1/2 top-1/2 z-10 w-[88vw] -translate-x-1/2 -translate-y-1/2 md:w-[44vw]"
-          style={{ opacity: moreOpacity, y: moreY, filter: moreBlur, visibility: moreVis }}
-        >
-          <p className="label text-muted">Also made</p>
-          <ul className="mt-3 border-t border-ink/15">
-            {MORE.map((p) => (
-              <li key={p.slug} className="border-b border-ink/15">
-                <button
-                  type="button"
-                  data-cursor="Open project"
-                  onClick={() => go(`/work/${p.slug}`, p.title)}
-                  className="group flex w-full items-center gap-4 py-3 text-left"
-                >
-                  <span className="relative block h-12 w-16 shrink-0 overflow-hidden rounded-md">
-                    <ArtCover art={p.art} seed={p.seed} w={128} h={96} />
-                  </span>
-                  <span className="flex-1">
-                    <span className="block text-[clamp(18px,1.8vw,26px)] font-[640] leading-tight tracking-[-0.03em] transition-transform duration-500 ease-[var(--ease-expo)] group-hover:translate-x-2">
-                      {p.title}
-                    </span>
-                    <span className="label text-muted">{p.kind}</span>
-                  </span>
-                  <span className="text-[20px] transition-transform duration-500 ease-[var(--ease-expo)] group-hover:-rotate-45">→</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          <button type="button" onClick={() => go("/work", "All work")} className="roll-host label mt-5 inline-flex items-center gap-2 text-ink">
-            <span className="grain-fill h-2 w-2 rounded-full" />
-            <RollText text="All work, by category →" />
-          </button>
-        </motion.div>
 
         {/* a number inside each of the line's loops */}
         {line && g ? (

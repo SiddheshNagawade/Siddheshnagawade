@@ -1,10 +1,10 @@
 import { useEffect, useRef, type ComponentType } from "react"
 import { reducedMotion, useIntroDone } from "@/lib/motion"
-import { BurstDefs, Clapper, Controller, Sphere, Stylus, Swatches, Tape } from "./hero/art"
+import { PROJECTS } from "@/data/projects"
 
 /**
- * The full stop after the name bursts: the tools and toys of the work fly
- * out of it and hang in the air around the name. They drift a little, lean
+ * The full stop after the first line bursts: small prints of real projects
+ * fly out of it and hang in the air beside the words. They drift a little, lean
  * away from the pointer, and scatter outwards as you scroll on.
  *
  * Places are in % of the hero (where each one's middle lands) and sizes in
@@ -20,13 +20,24 @@ type Item = {
   front?: boolean
 }
 
+/** A real photo of a project, as a small print with a white border. */
+const chip = (slug: string): ComponentType => {
+  const p = PROJECTS.find((x) => x.slug === slug)!
+  const Chip = () => (
+    <span className="block aspect-[16/11] w-full overflow-hidden rounded-[12px] ring-[5px] ring-white" style={{ background: p.tint }}>
+      <img src={p.cover} alt="" className="h-full w-full object-cover" />
+    </span>
+  )
+  return Chip
+}
+
 const ITEMS: Item[] = [
-  { Art: Clapper, wide: { x: 66, y: 15, w: 8 }, phone: null, rot: -10, depth: 0.5 },
-  { Art: Swatches, wide: { x: 79, y: 14, w: 11.5 }, phone: { x: 38, y: 16, w: 25 }, rot: -12, depth: 0.6 },
-  { Art: Tape, wide: { x: 94, y: 11, w: 7 }, phone: { x: 79, y: 14, w: 16 }, rot: 12, depth: 0.5 },
-  { Art: Sphere, wide: { x: 97, y: 29, w: 4.5 }, phone: { x: 27, y: 25, w: 8 }, rot: 0, depth: 0.8 },
-  { Art: Stylus, wide: { x: 86, y: 26, w: 22 }, phone: { x: 62, y: 22, w: 46 }, rot: -30, depth: 1, front: true },
-  { Art: Controller, wide: { x: 90, y: 41, w: 11 }, phone: { x: 82, y: 27, w: 23 }, rot: -12, depth: 1.1, front: true },
+  { Art: chip("shift"), wide: { x: 73, y: 19, w: 15 }, phone: { x: 24, y: 14, w: 34 }, rot: -6, depth: 0.6 },
+  { Art: chip("kireedam"), wide: { x: 90, y: 15, w: 11 }, phone: { x: 70, y: 11, w: 28 }, rot: 7, depth: 0.5 },
+  { Art: chip("wildroam"), wide: { x: 86, y: 43, w: 17 }, phone: { x: 78, y: 26, w: 34 }, rot: -4, depth: 1, front: true },
+  { Art: chip("align"), wide: { x: 70, y: 66, w: 12 }, phone: null, rot: 5, depth: 0.8 },
+  { Art: chip("bastet-lamp"), wide: { x: 93, y: 71, w: 9 }, phone: null, rot: -9, depth: 0.7 },
+  { Art: chip("campus-dog"), wide: { x: 81, y: 86, w: 10 }, phone: null, rot: 4, depth: 0.9, front: true },
 ]
 
 /** 0 → 1 with a little overshoot, like a spring let go. */
@@ -207,7 +218,6 @@ export function HeroBurst({ phone }: { phone: boolean }) {
 
   return (
     <>
-      <BurstDefs />
       <div ref={back} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[4]">
         {layer(false)}
       </div>

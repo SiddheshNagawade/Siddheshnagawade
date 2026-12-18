@@ -5,14 +5,13 @@ export const SITE = {
   studying: "B.Des, IIT Roorkee",
   year: "3rd year", // EDIT if wrong
   city: "Roorkee, India",
-  email: "hello@yourname.com", // EDIT: your public email
+  email: "siddhesh.nagawade2006@gmail.com",
   availability: "Open to internships & collaborations", // EDIT
   openTo: "Internships & collaborations", // EDIT
+  // only accounts with something on them: an empty profile does more harm than none
   socials: [
-    { label: "Instagram", href: "#" }, // EDIT
-    { label: "YouTube", href: "#" }, // EDIT
-    { label: "LinkedIn", href: "#" }, // EDIT
-    { label: "Behance", href: "#" }, // EDIT
+    { label: "YouTube", href: "https://www.youtube.com/@SiddheshArts" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/siddheshnagawade/" },
   ],
   rotating: ["worlds", "apps", "tools", "films", "stories"],
   skills: ["Product design", "Game design", "Motion", "Interaction", "Storytelling", "Systems", "Tools"],

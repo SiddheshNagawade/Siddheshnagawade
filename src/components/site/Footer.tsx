@@ -104,7 +104,7 @@ const CONFIG: PlaygroundConfig = {
   accent: P.glow,
   accentLight: P.glowLight,
   sound: true,
-  height: (w) => (w < 768 ? 380 : 440),
+  height: (w) => (w < 768 ? 300 : 320),
 }
 
 function Playground() {
@@ -118,14 +118,14 @@ function Playground() {
   }, [])
 
   return (
-    <section aria-label="A small game: knock down my social links with a slingshot" className="relative z-10 mt-[12vh] md:mt-[16vh]">
+    <section aria-label="A small game: knock down my social links with a slingshot" className="relative z-10 mt-[5vh] md:mt-[3vh]">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 pb-4 md:px-[3vw]">
         <p className="label text-paper/55">
-          Knock my socials down <span className="text-paper/35">— or just click them</span>
+          Knock my socials down <span className="text-paper/35">or just click them</span>
         </p>
       </div>
 
-      <div ref={root} className="af relative h-[380px] w-full overflow-hidden border-y border-paper/10 bg-night md:h-[440px]">
+      <div ref={root} className="af relative h-[300px] w-full overflow-hidden border-y border-paper/10 bg-night md:h-[320px]">
         <canvas data-af="canvas" data-native-cursor="" aria-label="Slingshot game: pull the stone back and let go to knock down my social links" />
         <div data-af="toast" className="af-toast" role="status" aria-live="polite">
           <a data-af="toast-link" href="#" target="_blank" rel="noopener noreferrer" className="af-toast__link">
@@ -165,7 +165,7 @@ function Rise({ children, className, delay = 0 }: { children: ReactNode; classNa
  * line has been heading for all along, and a small game to end on.
  * `threaded` means the page's line will draw the signature.
  */
-export function Footer({ threaded = false }: { threaded?: boolean }) {
+export function Footer({ threaded = false, compact = false }: { threaded?: boolean; compact?: boolean }) {
   const [copied, setCopied] = useState(false)
 
   const copy = async () => {
@@ -180,8 +180,8 @@ export function Footer({ threaded = false }: { threaded?: boolean }) {
 
   return (
     <footer id="contact" className="relative overflow-hidden rounded-t-[2.5rem] bg-night text-paper">
-      <div className="px-4 pt-[16vh] md:px-[3vw]">
-        <h2 className="relative z-10 text-[12vw] leading-[0.9] tracking-[-0.05em] md:text-[9.4vw]">
+      <div className={cn("px-4 md:px-[3vw]", compact ? "pt-[9vh]" : "pt-[8vh]")}>
+        <h2 className={cn("relative z-10 text-[12vw] leading-[0.9] tracking-[-0.05em]", compact ? "md:text-[5vw]" : "md:text-[6.4vw]")}>
           <Rise className="f-narrow font-[300]">Got a</Rise>
           <Rise className="pb-[0.08em] md:ml-[16vw]" delay={0.08}>
             <span data-anchor="contact-idea" className="grain-text f-wide inline-block font-[850] tracking-[-0.045em]">
@@ -190,7 +190,7 @@ export function Footer({ threaded = false }: { threaded?: boolean }) {
           </Rise>
         </h2>
 
-        <div className="relative z-10 mt-12 flex flex-col gap-14 md:mt-16 md:flex-row md:items-end md:justify-between">
+        <div className="relative z-10 mt-10 flex flex-col gap-10 md:mt-8 md:flex-row md:items-end md:justify-between">
           <div className="md:ml-[6vw]">
             <p className="label mb-4 text-paper/50">{SITE.availability}</p>
             <Magnetic
@@ -199,7 +199,7 @@ export function Footer({ threaded = false }: { threaded?: boolean }) {
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span key={copied ? "c" : "e"} initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -30, opacity: 0 }} transition={{ duration: 0.35, ease: EXPO }}>
-                  {copied ? "Copied — talk soon ✓" : <RollText text={SITE.email} />}
+                  {copied ? "Copied, talk soon ✓" : <RollText text={SITE.email} />}
                 </motion.span>
               </AnimatePresence>
               <span className="grid h-12 w-12 place-items-center rounded-full bg-ink text-accent transition-transform duration-500 group-hover:-rotate-6 md:h-16 md:w-16">
@@ -214,14 +214,14 @@ export function Footer({ threaded = false }: { threaded?: boolean }) {
             </a>
           </div>
 
-          <div data-anchor="signature" className="relative w-[78vw] self-end md:mr-[2vw] md:w-[34vw]" style={{ aspectRatio: `${SIG.w} / ${SIG.h}` }}>
+          <div data-anchor="signature" className={cn("relative w-[60vw] self-end md:mr-[2vw]", compact ? "md:w-[18vw]" : "md:w-[26vw]")} style={{ aspectRatio: `${SIG.w} / ${SIG.h}` }}>
             {threaded ? null : <SelfSignature />}
             <span className="sr-only">Signed, {SITE.first}</span>
           </div>
         </div>
       </div>
 
-      <Playground />
+      {compact ? <div className="h-[6vh]" /> : <Playground />}
 
       <div className="label relative z-10 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 px-4 py-6 text-paper/50 md:px-[3vw]">
         <span>© 2026 {SITE.name}</span>

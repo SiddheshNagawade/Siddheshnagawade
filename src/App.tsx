@@ -4,7 +4,9 @@ import { MotionConfig } from "framer-motion"
 import Home from "@/pages/Home"
 import CaseStudy from "@/pages/CaseStudy"
 import WorkIndex from "@/pages/WorkIndex"
+import Play from "@/pages/Play"
 import { Cursor } from "@/components/site/Cursor"
+import { ScrollThumb } from "@/components/site/ScrollThumb"
 import { Loader } from "@/components/site/Loader"
 import { Nav } from "@/components/site/Nav"
 import { WorkBar } from "@/components/site/WorkBar"
@@ -27,9 +29,11 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/work" element={<WorkIndex />} />
             <Route path="/work/:slug" element={<CaseStudy />} />
+            <Route path="/play" element={<Play />} />
             <Route path="*" element={<Home />} />
           </Routes>
           {!introDone ? <Loader onDone={() => setIntroDone(true)} /> : null}
+          <ScrollThumb />
           <Cursor />
         </TransitionProvider>
       </IntroContext.Provider>
