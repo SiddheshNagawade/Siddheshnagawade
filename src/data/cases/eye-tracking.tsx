@@ -28,7 +28,7 @@ function Hero() {
       <div className="mx-auto grid max-w-[980px] grid-cols-5 gap-2 md:gap-4">
         {ROW.map((k, i) => (
           <div key={k} className="relative overflow-hidden rounded-[3px] shadow-[0_14px_30px_-10px_rgba(0,0,0,.6)]" style={{ aspectRatio: "480/740" }}>
-            <img src={look(`${k}-clean`)} alt="" className="absolute inset-0 h-full w-full object-contain" />
+            <img loading="lazy" decoding="async" src={look(`${k}-clean`)} alt="" className="absolute inset-0 h-full w-full object-contain" />
             <motion.img
               src={look(`${k}-heat`)}
               alt=""
@@ -79,7 +79,7 @@ function FirstLook() {
           }}
           aria-label={`Click where your eye went first on ${g.n}`}
         >
-          <img src={look(`${g.k}-clean`)} alt={`Cover of ${g.n}`} className="absolute inset-0 h-full w-full object-contain" />
+          <img loading="lazy" decoding="async" src={look(`${g.k}-clean`)} alt={`Cover of ${g.n}`} className="absolute inset-0 h-full w-full object-contain" />
           <motion.img
             key={g.k}
             src={look(`${g.k}-heat`)}
@@ -145,7 +145,7 @@ function Cues() {
     <div className="grid w-full gap-6 md:grid-cols-3 md:gap-8">
       {CUES.map((c) => (
         <div key={c.t}>
-          <img src={look(`${c.k}-clean`)} alt="" className="block w-[58%] rounded-[3px] shadow-[0_14px_30px_-14px_rgba(0,0,0,.5)]" />
+          <img loading="lazy" decoding="async" src={look(`${c.k}-clean`)} alt="" className="block w-[58%] rounded-[3px] shadow-[0_14px_30px_-14px_rgba(0,0,0,.5)]" />
           <p className="mt-4 text-[24px] leading-tight" style={{ fontFamily: SERIF }}>
             {c.t}
           </p>
@@ -343,7 +343,7 @@ function EightCovers() {
           const on = !cue || c[cue] === 1
           return (
             <div key={c.k} className="transition-opacity duration-300" style={{ opacity: on ? 1 : 0.22 }}>
-              <img src={look(`${c.k}-clean`)} alt={`Cover of ${c.n}`} className="block aspect-[188/292] w-full rounded-[3px] object-contain shadow-[0_10px_24px_-12px_rgba(0,0,0,.5)]" />
+              <img loading="lazy" decoding="async" src={look(`${c.k}-clean`)} alt={`Cover of ${c.n}`} className="block aspect-[188/292] w-full rounded-[3px] object-contain shadow-[0_10px_24px_-12px_rgba(0,0,0,.5)]" />
               <p className="mt-1.5 text-[11px] leading-tight opacity-70 md:text-[12px]">{c.n}</p>
             </div>
           )
@@ -369,7 +369,7 @@ function Areas() {
   ] as const
   return (
     <div className="flex w-full items-start gap-5 md:gap-8">
-      <img src={ph("p05-09")} alt="The Alchemist with its four areas of interest drawn in Tobii Pro Lab" className="block w-[46%] max-w-[300px] rounded-[3px] shadow-[0_16px_34px_-16px_rgba(0,0,0,.5)]" />
+      <img loading="lazy" decoding="async" src={ph("p05-09")} alt="The Alchemist with its four areas of interest drawn in Tobii Pro Lab" className="block w-[46%] max-w-[300px] rounded-[3px] shadow-[0_16px_34px_-16px_rgba(0,0,0,.5)]" />
       <div className="pt-1">
         <p className="text-[12px] uppercase tracking-[0.12em] opacity-60">Areas of interest</p>
         <ul className="mt-3 space-y-2.5">
@@ -427,7 +427,7 @@ function Seen() {
         {SEEN.map((r) => (
           <Fragment key={r.k}>
             <div className="flex min-w-0 items-center gap-2">
-              <img src={look(`${r.k}-clean`)} alt="" className="h-9 w-6 shrink-0 rounded-[2px] object-cover" />
+              <img loading="lazy" decoding="async" src={look(`${r.k}-clean`)} alt="" className="h-9 w-6 shrink-0 rounded-[2px] object-cover" />
               <span className="truncate text-[12px] md:text-[13px]">{r.n}</span>
             </div>
             {r.v.map((v, i) => {
@@ -499,7 +499,7 @@ function Gaze() {
         {PATHS.map((p) => (
           <div key={p.k}>
             <div className="relative overflow-hidden rounded-[3px] shadow-[0_14px_30px_-14px_rgba(0,0,0,.5)]" style={{ aspectRatio: "304/467" }}>
-              <img src={look(`${p.k}-path`)} alt={`Every fixation of every participant on ${p.n}`} className="absolute inset-0 h-full w-full object-contain" />
+              <img loading="lazy" decoding="async" src={look(`${p.k}-path`)} alt={`Every fixation of every participant on ${p.n}`} className="absolute inset-0 h-full w-full object-contain" />
               <motion.img
                 src={look(`${p.k}-heat`)}
                 alt={`Heat map on ${p.n}`}
@@ -534,7 +534,7 @@ function SaidSeen() {
     <div className="grid w-full gap-x-8 gap-y-7 md:grid-cols-2">
       {S.map((s) => (
         <div key={s.k} className="flex gap-4">
-          <img src={look(`${s.k}-clean`)} alt="" className="h-[112px] w-auto shrink-0 rounded-[3px] shadow-[0_10px_22px_-12px_rgba(0,0,0,.5)]" />
+          <img loading="lazy" decoding="async" src={look(`${s.k}-clean`)} alt="" className="h-[112px] w-auto shrink-0 rounded-[3px] shadow-[0_10px_22px_-12px_rgba(0,0,0,.5)]" />
           <div>
             <p className="text-[34px] leading-none" style={{ fontFamily: SERIF }}>
               {s.n}

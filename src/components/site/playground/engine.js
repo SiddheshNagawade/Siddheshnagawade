@@ -184,8 +184,8 @@ export function mountPlayground(root, FOOTER_CONFIG) {
   // missR: how close a stone's line must pass before a platform reacts.
   let bossLevel = 1;
   const LEVELS = {
-    1: { speed: 0.55, amp: 0.7, dodge: 30, react: 0.035, look: 20, missR: 70, misjudge: 0.4, stagger: 10, predict: false, cannon: 0, socials: false },
-    2: { speed: 0.85, amp: 0.85, dodge: 58, react: 0.08, look: 32, missR: 80, misjudge: 0.15, stagger: 8, predict: false, cannon: 2700, aimHit: 0.4, aimErr: 0.16, socials: false },
+    1: { speed: 0.75, amp: 0.8, dodge: 52, react: 0.07, look: 30, missR: 80, misjudge: 0.22, stagger: 8, predict: false, cannon: 0, socials: false },
+    2: { speed: 0.95, amp: 0.95, dodge: 82, react: 0.12, look: 40, missR: 90, misjudge: 0.06, stagger: 5, predict: true, cannon: 0, formation: true, socials: false },
     3: { speed: 1.25, amp: 1.0, dodge: 96, react: 0.14, look: 44, missR: 95, misjudge: 0, stagger: 7, predict: true, cannon: 1750, aimHit: 0.6, aimErr: 0.11, socials: true }
   };
   const LAST_LEVEL = 3;
@@ -707,6 +707,15 @@ export function mountPlayground(root, FOOTER_CONFIG) {
       phase: 3.1,
       palette: palettes[2]
     });
+
+    // level 3: they fly as a squad, in step, and cover for each other
+    if (L.formation) {
+      movingPlatforms.forEach((p, i) => {
+        p.speedX = L.speed * 0.0019;
+        p.speedY = L.speed * 0.0029;
+        p.phase = i * 0.5;
+      });
+    }
   }
 
   function startBossChallenge() {
@@ -717,7 +726,7 @@ export function mountPlayground(root, FOOTER_CONFIG) {
     showBossBanner(
       '// LEVEL 1 CLEARED //',
       'LEVEL 2: THE FLOATERS',
-      'THEY TRY TO DODGE. NOT VERY WELL.',
+      'THEY DODGE. MOSTLY.',
       3100
     );
     enterArena(1);
@@ -1159,9 +1168,9 @@ export function mountPlayground(root, FOOTER_CONFIG) {
         scheduleTimer(() => {
           playBossFanfareSfx();
           if (next === LAST_LEVEL) {
-            showBossBanner('// LEVEL 3 CLEARED //', 'LEVEL 4: FINAL LEVEL', 'YOUR SOCIALS TAKE FLIGHT. AND THE CANNON IS ANGRY.', 3100);
+            showBossBanner('// LEVEL 3 CLEARED //', 'LEVEL 4: FINAL LEVEL', 'YOUR SOCIALS TAKE FLIGHT. AND A CANNON SHOOTS BACK.', 3100);
           } else {
-            showBossBanner('// LEVEL 2 CLEARED //', 'LEVEL 3: RETURN FIRE', 'SHARPER DODGES. AND NOW A CANNON.', 3100);
+            showBossBanner('// LEVEL 2 CLEARED //', 'LEVEL 3: THE SQUAD', 'THEY MOVE AS ONE. AND READ YOUR AIM.', 3100);
           }
           enterArena(next);
         }, 500);

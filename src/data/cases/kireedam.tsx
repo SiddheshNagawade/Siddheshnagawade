@@ -36,7 +36,7 @@ function Hero() {
           The Queen, handled once.
         </p>
       </div>
-      <img src={ph("p01-02")} alt="Kireedam packs on a table (styled mockup)" className="block h-auto max-h-[80svh] w-full object-contain" />
+      <img loading="lazy" decoding="async" src={ph("p01-02")} alt="Kireedam packs on a table (styled mockup)" className="block h-auto max-h-[80svh] w-full object-contain" />
     </div>
   )
 }
@@ -54,7 +54,7 @@ function Fruit() {
   return (
     <div className="grid w-full items-center gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-10">
       <button type="button" onClick={() => setOpen((o) => !o)} onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)} className="relative block aspect-square overflow-hidden rounded-full" aria-label="Show the inside of the fruit">
-        <img src={ph("p06-13")} alt="A mangosteen on the tree" className="absolute inset-0 h-full w-full object-cover" />
+        <img loading="lazy" decoding="async" src={ph("p06-13")} alt="A mangosteen on the tree" className="absolute inset-0 h-full w-full object-cover" />
         <motion.img
           src={ph("p06-14")}
           alt="Mangosteens, one cut open to show the white inside"
@@ -170,7 +170,7 @@ function Knock() {
   return (
     <div className="grid w-full items-center gap-6 md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:gap-10">
       <div className="relative mx-auto w-full max-w-[min(100%,66vh)]">
-        <img src={cut("p04-09")} alt="The paper cradle from above" className="block w-full" />
+        <img loading="lazy" decoding="async" src={cut("p04-09")} alt="The paper cradle from above" className="block w-full" />
         <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full touch-none" onPointerMove={move} onPointerDown={move}>
           {[0, 1, 2, 3, 4, 5].map((k) => (
             <path key={k} d={wedge(k)} fill={near.includes(k) ? WINE : "transparent"} fillOpacity={0.32} stroke="#fff" strokeOpacity={0.5} strokeWidth={3} strokeDasharray="10 10" style={{ transition: "fill .2s" }} />
@@ -231,7 +231,7 @@ function Tiers() {
         ))}
       </ol>
       <div className="relative order-1 mx-auto w-full max-w-[min(100%,60vh)] md:order-2">
-        <img src={cut("p05-11")} alt="The cradle inside the printed cylinder, holding a paper model of the fruit" className="block w-full" />
+        <img loading="lazy" decoding="async" src={cut("p05-11")} alt="The cradle inside the printed cylinder, holding a paper model of the fruit" className="block w-full" />
         {TIERS.map((t, k) => (
           <button
             key={t.t}
@@ -273,8 +273,8 @@ function InsideOut() {
         onPointerMove={(e) => (e.buttons || e.pointerType === "mouse") && set(e.clientX)}
         onPointerDown={(e) => set(e.clientX)}
       >
-        <img src={ph("p11-19")} alt="The inside wrap: the orchard drawn in wine on cream" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
-        <img src={ph("p11-20")} alt="The outside wrap: gold line on wine" className="absolute inset-0 h-full w-full object-cover" style={{ clipPath: `inset(0 ${100 - x}% 0 0)` }} draggable={false} />
+        <img loading="lazy" decoding="async" src={ph("p11-19")} alt="The inside wrap: the orchard drawn in wine on cream" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+        <img loading="lazy" decoding="async" src={ph("p11-20")} alt="The outside wrap: gold line on wine" className="absolute inset-0 h-full w-full object-cover" style={{ clipPath: `inset(0 ${100 - x}% 0 0)` }} draggable={false} />
         <span className="absolute inset-y-0 w-[2px]" style={{ left: `${x}%`, background: GOLD }} />
         <span className="absolute left-4 top-4 rounded-full px-3 py-1 text-[12px] font-[700]" style={{ background: WINE, color: CREAM, opacity: x > 12 ? 1 : 0 }}>
           Outside · the rind
@@ -380,7 +380,7 @@ function DieLine() {
   return (
     <div className="mx-auto w-full max-w-[min(100%,96vh)]">
       <div className="relative w-full overflow-hidden rounded-[6px] bg-white">
-        <img src={ph("p10-17")} alt="Die line on one A2 sheet: cap top, cap bottom, base, and one strip for door and body" className="block w-full" />
+        <img loading="lazy" decoding="async" src={ph("p10-17")} alt="Die line on one A2 sheet: cap top, cap bottom, base, and one strip for door and body" className="block w-full" />
         {PARTS.map((q, k) => (
           <button
             key={q.t}
@@ -480,7 +480,7 @@ export const kireedam: CaseStudy = {
             "On the shelf, mangosteen is sold loose or in clear plastic clamshells. A wine cylinder with a gold crown reads as a gift, not produce.",
           ],
         },
-        { t: "custom", node: <img src={cut("logo")} alt="Kireedam logo" className="mx-auto block w-[70%] max-w-[360px] rounded-[6px] p-10" style={{ background: WINE }} /> },
+        { t: "custom", node: <img loading="lazy" decoding="async" src={cut("logo")} alt="Kireedam logo" className="mx-auto block w-[70%] max-w-[360px] rounded-[6px] p-10" style={{ background: WINE }} /> },
         { t: "text", body: ["The colours copy the fruit: wine rind outside, white pulp inside. Drag across the wraps."] },
         { t: "custom", node: <InsideOut />, bleed: true },
         {

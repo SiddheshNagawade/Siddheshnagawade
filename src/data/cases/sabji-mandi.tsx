@@ -18,7 +18,7 @@ const SANS = "'Archivo Variable', system-ui, sans-serif"
 function Hero() {
   return (
     <div className="relative overflow-hidden rounded-[10px] bg-[#EEF0E8] px-4 pt-6 md:px-10 md:pt-8">
-      <img src={`${F}/cover.webp`} alt="The final stall packed into a box on the left and pulled open with its canopy up on the right" className="mx-auto block w-full max-w-[1100px]" />
+      <img loading="lazy" decoding="async" src={`${F}/cover.webp`} alt="The final stall packed into a box on the left and pulled open with its canopy up on the right" className="mx-auto block w-full max-w-[1100px]" />
       <div className="flex justify-between pb-4 text-[12px] font-[600] uppercase tracking-[0.1em] md:pb-6 md:text-[13px]" style={{ color: INK }}>
         <span>Packed for the night</span>
         <span>Open for trade</span>
@@ -202,7 +202,7 @@ function Rounds() {
               style={{ borderColor: r === k ? RED : "transparent", opacity: r === k ? 1 : 0.6 }}
               aria-label={`Round ${y.n}`}
             >
-              <img src={cad(`v${y.n}-open`)} alt="" className="block w-full" />
+              <img loading="lazy" decoding="async" src={cad(`v${y.n}-open`)} alt="" className="block w-full" />
             </button>
           ))}
         </div>
@@ -240,7 +240,7 @@ function Parts() {
   return (
     <div className="grid w-full items-center gap-6 md:grid-cols-[minmax(0,7fr)_minmax(0,4fr)] md:gap-10">
       <div className="relative overflow-hidden rounded-[10px]">
-        <img src={cad("v4-open")} alt="Final stall, open, with its parts marked" className="block w-full" />
+        <img loading="lazy" decoding="async" src={cad("v4-open")} alt="Final stall, open, with its parts marked" className="block w-full" />
         {PARTS.map((p, k) => (
           <button
             key={p.t}
@@ -265,7 +265,7 @@ function Parts() {
             <p className="mt-2 text-[16px] leading-snug">{PARTS[on].d}</p>
           </motion.div>
         </AnimatePresence>
-        {on === 4 ? <img src={cad("lock")} alt="Close up of the locking bar in CAD" className="mt-5 block w-full rounded-[8px]" /> : null}
+        {on === 4 ? <img loading="lazy" decoding="async" src={cad("lock")} alt="Close up of the locking bar in CAD" className="mt-5 block w-full rounded-[8px]" /> : null}
       </div>
     </div>
   )

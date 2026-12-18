@@ -1,4 +1,5 @@
 import { motion } from "framer-motion"
+import { prefetchRoute } from "@/lib/routes"
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react"
 import { useLocation, useNavigate } from "react-router-dom"
 import { INOUT, scrollToId, scrollToTop } from "@/lib/motion"
@@ -28,6 +29,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
         else scrollToTop()
         return
       }
+      prefetchRoute(dest)
       target.current = to
       setLabel(lbl)
       setPhase("cover")

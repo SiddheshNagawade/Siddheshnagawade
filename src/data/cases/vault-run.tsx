@@ -43,13 +43,8 @@ function MemoryRound() {
   const L = LEVELS[lv]
   const last = DOOR.length - 1
 
-  useEffect(() => {
-    DOOR.forEach((src) => {
-      const im = new Image()
-      im.src = src
-    })
-    return () => window.clearInterval(timer.current)
-  }, [])
+  // the frames are lazy <img>s below, so they load only as the block nears
+  useEffect(() => () => window.clearInterval(timer.current), [])
 
   const drop = () => {
     window.clearInterval(timer.current)
@@ -73,7 +68,7 @@ function MemoryRound() {
       <figure>
         <div className="relative mx-auto w-full max-w-[min(100%,52vh)] overflow-hidden rounded-[1rem] bg-white" style={{ aspectRatio: "904/1335" }}>
           {DOOR.map((src, i) => (
-            <img key={src} src={src} alt={i === 0 ? "Vault Run in Fusion 360 with the door raised" : ""} className="absolute inset-0 h-full w-full object-contain" style={{ opacity: i === f ? 1 : 0 }} />
+            <img loading="lazy" decoding="async" key={src} src={src} alt={i === 0 ? "Vault Run in Fusion 360 with the door raised" : ""} className="absolute inset-0 h-full w-full object-contain" style={{ opacity: i === f ? 1 : 0 }} />
           ))}
         </div>
         <figcaption className="mt-2 text-center text-[13px] opacity-60">Frames from our Fusion 360 model. The door, its steel weight and the cord move down 212 mm.</figcaption>
@@ -231,7 +226,7 @@ function Sheets() {
       </div>
       <AnimatePresence mode="wait">
         <motion.figure key={s.k} className="mt-5" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <img src={`${V}/cut/${s.k}.webp`} alt={`Laser cutting layout for ${s.t}`} className="block w-full rounded-[1rem]" style={{ aspectRatio: s.r }} />
+          <img loading="lazy" decoding="async" src={`${V}/cut/${s.k}.webp`} alt={`Laser cutting layout for ${s.t}`} className="block w-full rounded-[1rem]" style={{ aspectRatio: s.r }} />
           <figcaption className="mt-3 max-w-[620px] text-[16px] leading-snug">{s.d}</figcaption>
         </motion.figure>
       </AnimatePresence>

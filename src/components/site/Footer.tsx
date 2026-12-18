@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motio
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { siBehance, siInstagram, siYoutube } from "simple-icons"
 import { RollText } from "./bits"
-import { mountPlayground, type PlaygroundConfig } from "./playground/engine"
+import type { Playground as Game, PlaygroundConfig } from "./playground/engine"
 import { EXPO, scrollToTop } from "@/lib/motion"
 import { SIG, SIG_D } from "@/lib/thread"
 import { GRAIN } from "@/lib/grain"
@@ -111,10 +111,28 @@ function Playground() {
   const root = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
+    // the game (and matter.js) loads only once the footer is near the screen;
+    // the engine itself sleeps whenever it is scrolled away
     const el = root.current
     if (!el) return
-    const p = mountPlayground(el, CONFIG)
-    return () => p.destroy()
+    let game: Game | undefined
+    let dead = false
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        io.disconnect()
+        void import("./playground/engine").then(({ mountPlayground }) => {
+          if (!dead) game = mountPlayground(el, CONFIG)
+        })
+      },
+      { rootMargin: "800px 0px" },
+    )
+    io.observe(el)
+    return () => {
+      dead = true
+      io.disconnect()
+      game?.destroy()
+    }
   }, [])
 
   return (

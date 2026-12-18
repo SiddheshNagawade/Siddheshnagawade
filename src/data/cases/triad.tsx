@@ -214,7 +214,7 @@ function Moves() {
   return (
     <div className="grid w-full items-center gap-6 md:grid-cols-[minmax(0,3fr)_minmax(0,5fr)] md:gap-12">
       <div className="relative mx-auto aspect-[9/16] w-full max-w-[min(100%,44vh)] overflow-hidden rounded-[6px]">
-        <img src={`${F}/photo-10-portrait.webp`} alt="Triad from above, folded" className="absolute inset-0 h-full w-full object-cover" />
+        <img loading="lazy" decoding="async" src={`${F}/photo-10-portrait.webp`} alt="Triad from above, folded" className="absolute inset-0 h-full w-full object-cover" />
         <motion.div className="absolute inset-x-0 top-0 bg-black/55" animate={{ height: `${m.y0}%` }} transition={{ duration: 0.5 }} />
         <motion.div className="absolute inset-x-0 bottom-0 bg-black/55" animate={{ height: `${100 - m.y1}%` }} transition={{ duration: 0.5 }} />
         <motion.div
@@ -299,7 +299,7 @@ function Tiers() {
         ))}
       </div>
       <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[6px]">
-        <img src={`${F}/photo-08.webp`} alt="Triad closed, seen from the side" className="absolute inset-0 h-full w-full object-cover" />
+        <img loading="lazy" decoding="async" src={`${F}/photo-08.webp`} alt="Triad closed, seen from the side" className="absolute inset-0 h-full w-full object-cover" />
         <AnimatePresence>
           {TIERS[i].pins.map((p, n) => (
             <motion.span

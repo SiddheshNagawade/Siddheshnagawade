@@ -61,7 +61,7 @@ function ShiftHero() {
     <div className="relative bg-[#F7F8F4] text-[#15171A] ring-1 ring-[#15171A]/25">
       {/* sheet border + title block */}
       <div className="pointer-events-none absolute inset-[10px] border border-[#15171A]/40" />
-      <img src={f("final-bike-side")} alt="SHIFT carrier on a bicycle, side view, open" className="relative block w-full mix-blend-multiply" />
+      <img loading="lazy" decoding="async" src={f("final-bike-side")} alt="SHIFT carrier on a bicycle, side view, open" className="relative block w-full mix-blend-multiply" />
       <svg viewBox="0 0 100 62.5" className="absolute inset-0 h-full w-full">
         <defs>
           <marker id="arr" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="2.4" markerHeight="2.4" orient="auto-start-reverse">
@@ -111,7 +111,7 @@ function OpenHidden() {
   return (
     <div className="w-full">
       <div className="relative overflow-hidden border border-[#15171A]/20 bg-[#F7F8F4]">
-        <img src={f("fold-09")} alt="SHIFT folded under the saddle" className="block w-full mix-blend-multiply" />
+        <img loading="lazy" decoding="async" src={f("fold-09")} alt="SHIFT folded under the saddle" className="block w-full mix-blend-multiply" />
         <motion.img
           src={f("fold-01")}
           alt="SHIFT open as a seat"
@@ -162,7 +162,7 @@ function LegLineup() {
           className={l.pick ? "relative" : "relative opacity-80"}
         >
           <div className={l.pick ? "border-2 p-2 md:p-4" : "border border-[#15171A]/20 p-2 md:p-4"} style={{ borderColor: l.pick ? MAROON : undefined }}>
-            <img src={l.src} alt={`Leg ${l.v}: ${l.n}`} className="mx-auto block h-[22vw] object-contain md:h-[16vw]" />
+            <img loading="lazy" decoding="async" src={l.src} alt={`Leg ${l.v}: ${l.n}`} className="mx-auto block h-[22vw] object-contain md:h-[16vw]" />
           </div>
           <div className="mt-2 flex items-baseline justify-between text-[10px] md:text-[12px]">
             <span className="font-[500]">{l.v}</span>

@@ -87,12 +87,18 @@ export function ChapterDial({ chapters }: { chapters: Ch[] }) {
       }
       last.current = a
     }
+    // measure at most once a frame, however many scroll events arrive
+    let raf = 0
+    const queue = () => {
+      if (!raf) raf = requestAnimationFrame(() => ((raf = 0), read()))
+    }
     read()
-    window.addEventListener("scroll", read, { passive: true })
-    window.addEventListener("resize", read)
+    window.addEventListener("scroll", queue, { passive: true })
+    window.addEventListener("resize", queue)
     return () => {
-      window.removeEventListener("scroll", read)
-      window.removeEventListener("resize", read)
+      cancelAnimationFrame(raf)
+      window.removeEventListener("scroll", queue)
+      window.removeEventListener("resize", queue)
     }
   }, [chapters])
 

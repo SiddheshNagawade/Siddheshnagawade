@@ -1,10 +1,8 @@
-import { useState } from "react"
+import { Suspense, useState } from "react"
 import { Route, Routes } from "react-router-dom"
 import { MotionConfig } from "framer-motion"
 import Home from "@/pages/Home"
-import CaseStudy from "@/pages/CaseStudy"
-import WorkIndex from "@/pages/WorkIndex"
-import Play from "@/pages/Play"
+import { CaseStudyPage as CaseStudy, PlayPage as Play, WorkIndexPage as WorkIndex } from "@/lib/routes"
 import { Cursor } from "@/components/site/Cursor"
 import { ScrollThumb } from "@/components/site/ScrollThumb"
 import { Loader } from "@/components/site/Loader"
@@ -25,6 +23,7 @@ export default function App() {
           <GrainDefs />
           <Nav />
           <WorkBar />
+          <Suspense fallback={null}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/work" element={<WorkIndex />} />
@@ -32,6 +31,7 @@ export default function App() {
             <Route path="/play" element={<Play />} />
             <Route path="*" element={<Home />} />
           </Routes>
+          </Suspense>
           {!introDone ? <Loader onDone={() => setIntroDone(true)} /> : null}
           <ScrollThumb />
           <Cursor />

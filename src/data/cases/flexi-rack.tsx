@@ -46,7 +46,7 @@ function Faults() {
   return (
     <div className="grid w-full items-center gap-6 md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:gap-10">
       <div className="relative mx-auto w-full max-w-[min(100%,70vh)]">
-        <img src={ph("p02-02")} alt="A typical steel kitchen rack" className="block w-full rounded-[10px]" />
+        <img loading="lazy" decoding="async" src={ph("p02-02")} alt="A typical steel kitchen rack" className="block w-full rounded-[10px]" />
         {FAULTS.map((f, k) => (
           <button
             key={f.t}
@@ -120,7 +120,7 @@ function Reasons() {
   const [on, setOn] = useState("w")
   const shot = (img: 0 | 1, src: string, alt: string) => (
     <div className="relative">
-      <img src={src} alt={alt} className="block w-full rounded-[10px]" style={{ aspectRatio: "3/4", objectFit: "cover" }} />
+      <img loading="lazy" decoding="async" src={src} alt={alt} className="block w-full rounded-[10px]" style={{ aspectRatio: "3/4", objectFit: "cover" }} />
       <svg viewBox="0 0 600 800" className="absolute inset-0 h-full w-full" preserveAspectRatio="none">
         {WHY.filter((m) => m.img === img).map((m) => {
           const hot = m.k === on
@@ -287,13 +287,29 @@ function Demo() {
   const imgs = useRef<HTMLImageElement[]>([])
   const [i, setI] = useState(0)
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] })
+  // first frame right away; the other frames only once the block is near
   useEffect(() => {
-    imgs.current = Array.from({ length: N }, (_, k) => {
+    const el = ref.current
+    const load = (k: number) => {
+      if (imgs.current[k]) return
       const im = new Image()
+      im.decoding = "async"
       im.src = frame(k)
       if (k === 0) im.onload = () => draw(0)
-      return im
-    })
+      imgs.current[k] = im
+    }
+    load(0)
+    if (!el) return
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        for (let k = 1; k < N; k++) load(k)
+        io.disconnect()
+      },
+      { rootMargin: "100% 0px" },
+    )
+    io.observe(el)
+    return () => io.disconnect()
   }, [])
   const draw = (k: number) => {
     const c = canvas.current
@@ -301,8 +317,8 @@ function Demo() {
     if (!c || !im?.complete) return
     const ctx = c.getContext("2d")
     if (!ctx) return
-    c.width = im.naturalWidth
-    c.height = im.naturalHeight
+    if (c.width !== im.naturalWidth) c.width = im.naturalWidth
+    if (c.height !== im.naturalHeight) c.height = im.naturalHeight
     ctx.drawImage(im, 0, 0)
   }
   useMotionValueEvent(scrollYProgress, "change", (v) => {

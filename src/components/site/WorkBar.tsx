@@ -54,10 +54,20 @@ export function WorkBar() {
   // on phones the bar sits at the bottom: it steps aside for the footer's last row
   useEffect(() => {
     if (!show) return
-    const check = () => setAtEnd(window.scrollY + window.innerHeight > document.documentElement.scrollHeight - 150)
+    let raf = 0
+    const check = () => {
+      raf = 0
+      setAtEnd(window.scrollY + window.innerHeight > document.documentElement.scrollHeight - 150)
+    }
+    const queue = () => {
+      if (!raf) raf = requestAnimationFrame(check)
+    }
     check()
-    window.addEventListener("scroll", check, { passive: true })
-    return () => window.removeEventListener("scroll", check)
+    window.addEventListener("scroll", queue, { passive: true })
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener("scroll", queue)
+    }
   }, [show, pathname])
 
   if (!show) return null

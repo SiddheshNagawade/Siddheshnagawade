@@ -23,7 +23,7 @@ function Palette() {
   return (
     <div className="grid w-full items-center gap-8 md:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] md:gap-14">
       <div className="relative mx-auto w-full max-w-[320px] overflow-hidden rounded-[10px] shadow-[0_20px_50px_-24px_rgba(0,0,0,.45)] md:ml-auto md:mr-0 md:max-w-[340px]">
-        <img src={`${F}/palette-panel.webp`} alt="The question palette from the CrInspire exam screen, with tiles in all five states" className="block w-full" />
+        <img loading="lazy" decoding="async" src={`${F}/palette-panel.webp`} alt="The question palette from the CrInspire exam screen, with tiles in all five states" className="block w-full" />
         <motion.span
           className="pointer-events-none absolute h-[10.2%] w-[17%] -translate-x-1/2 -translate-y-1/2 rounded-[10px] border-[3px]"
           style={{ borderColor: INK, boxShadow: `0 0 0 5px ${s.c}99` }}

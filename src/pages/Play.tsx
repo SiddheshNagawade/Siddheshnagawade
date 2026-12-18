@@ -166,7 +166,7 @@ function InkCompare({ line, colour, alt }: { line: string; colour: string; alt: 
         onPointerMove={(e) => (e.pointerType === "mouse" || e.buttons) && move(e.clientX)}
         onPointerDown={(e) => move(e.clientX)}
       >
-        <img src={line} alt={`${alt}, line drawing`} className="block h-full w-full object-cover" draggable={false} />
+        <img loading="lazy" decoding="async" src={line} alt={`${alt}, line drawing`} className="block h-full w-full object-cover" draggable={false} />
         <motion.img src={colour} alt={`${alt}, coloured`} className="absolute inset-0 h-full w-full object-cover" style={{ clipPath: clip }} draggable={false} />
         <motion.span className="absolute inset-y-0 w-px bg-black/60" style={{ left }} />
         <motion.span className="label absolute top-3 -translate-x-1/2 rounded-full bg-black px-2 py-0.5 text-white" style={{ left }}>

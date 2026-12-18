@@ -1,19 +1,35 @@
 import type { CaseStudy } from "./types"
-import { align } from "./align.tsx"
-import { shift } from "./shift.tsx"
-import { umbrella } from "./umbrella.tsx"
-import { flexiRack } from "./flexi-rack.tsx"
-import { kireedam } from "./kireedam.tsx"
-import { eyeTracking } from "./eye-tracking.tsx"
-import { triad } from "./triad.tsx"
-import { bastet } from "./bastet.tsx"
-import { campusDog } from "./campus-dog.tsx"
-import { wildroam } from "./wildroam.tsx"
-import { crinspire } from "./crinspire.tsx"
-import { lineAccurate } from "./line-accurate.tsx"
-import { vaultRun } from "./vault-run.tsx"
-import { sabjiMandi } from "./sabji-mandi.tsx"
 
-export const CASES: Record<string, CaseStudy> = Object.fromEntries([align, shift, umbrella, flexiRack, kireedam, eyeTracking, triad, bastet, campusDog, wildroam, crinspire, lineAccurate, vaultRun, sabjiMandi].map((c) => [c.slug, c]))
+/** Each case lives in its own chunk and is fetched only when its page opens. */
+const LOAD: Record<string, () => Promise<CaseStudy>> = {
+  align: () => import("./align.tsx").then((m) => m.align),
+  shift: () => import("./shift.tsx").then((m) => m.shift),
+  umbrella: () => import("./umbrella.tsx").then((m) => m.umbrella),
+  "flexi-rack": () => import("./flexi-rack.tsx").then((m) => m.flexiRack),
+  kireedam: () => import("./kireedam.tsx").then((m) => m.kireedam),
+  "eye-tracking": () => import("./eye-tracking.tsx").then((m) => m.eyeTracking),
+  triad: () => import("./triad.tsx").then((m) => m.triad),
+  "bastet-lamp": () => import("./bastet.tsx").then((m) => m.bastet),
+  "campus-dog": () => import("./campus-dog.tsx").then((m) => m.campusDog),
+  wildroam: () => import("./wildroam.tsx").then((m) => m.wildroam),
+  crinspire: () => import("./crinspire.tsx").then((m) => m.crinspire),
+  "line-accurate": () => import("./line-accurate.tsx").then((m) => m.lineAccurate),
+  "vault-run": () => import("./vault-run.tsx").then((m) => m.vaultRun),
+  "sabji-mandi": () => import("./sabji-mandi.tsx").then((m) => m.sabjiMandi),
+}
 
-export const getCase = (slug?: string) => (slug ? CASES[slug] : undefined)
+const cache = new Map<string, Promise<CaseStudy | undefined>>()
+const none = Promise.resolve(undefined)
+
+/** A stable promise per slug, for React's use(). */
+export const loadCase = (slug?: string): Promise<CaseStudy | undefined> => {
+  if (!slug || !LOAD[slug]) return none
+  let p = cache.get(slug)
+  if (!p) {
+    p = LOAD[slug]()
+    cache.set(slug, p)
+  }
+  return p
+}
+
+export const CASE_SLUGS = Object.keys(LOAD)

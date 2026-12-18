@@ -39,7 +39,7 @@ export function Peek({ pics, open, className }: { pics: { src?: string; tint?: s
                   style={{ zIndex: 10 - Math.abs(off) }}
                 >
                   <span className="block aspect-[16/11] overflow-hidden rounded-[14px] shadow-[0_24px_50px_-18px_rgba(0,0,0,.45)] ring-4 ring-white" style={{ background: p.tint ?? "#e2e2de" }}>
-                    {p.src ? <img src={p.src} alt="" className="h-full w-full object-cover" /> : null}
+                    {p.src ? <img loading="lazy" decoding="async" src={p.src} alt="" className="h-full w-full object-cover" /> : null}
                   </span>
                 </motion.span>
               )

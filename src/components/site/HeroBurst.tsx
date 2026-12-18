@@ -25,7 +25,7 @@ const chip = (slug: string): ComponentType => {
   const p = PROJECTS.find((x) => x.slug === slug)!
   const Chip = () => (
     <span className="block aspect-[16/11] w-full overflow-hidden rounded-[12px] ring-[5px] ring-white" style={{ background: p.tint }}>
-      <img src={p.cover} alt="" className="h-full w-full object-cover" />
+      <img src={p.cover} alt="" decoding="async" className="h-full w-full object-cover" />
     </span>
   )
   return Chip

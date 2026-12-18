@@ -42,7 +42,7 @@ export function About() {
                 data-anchor="about-avatar"
                 className="absolute bottom-[-0.1em] left-0 block h-[1.9em] w-[1.5em] -rotate-[5deg] overflow-hidden rounded-[0.16em] bg-white shadow-[0_18px_40px_-18px_rgba(0,0,0,.45)] ring-[0.05em] ring-white transition-transform duration-700 ease-[var(--ease-expo)] hover:rotate-0"
               >
-                <img src="/me.jpg" alt="Siddhesh" width={800} height={1000} className="absolute inset-0 h-full w-full object-cover" />
+                <img loading="lazy" decoding="async" src="/me.jpg" alt="Siddhesh" width={800} height={1000} className="absolute inset-0 h-full w-full object-cover" />
               </span>
             </span>
             ,

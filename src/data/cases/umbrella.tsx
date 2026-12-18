@@ -86,7 +86,7 @@ function Hero() {
         ))}
       </div>
       <div className="relative min-h-[46vh] overflow-hidden">
-        <img src={ph("p41-97")} alt="Silhouette of the cover hanging from an umbrella handle" className="absolute inset-0 h-full w-full object-contain opacity-90 mix-blend-luminosity" />
+        <img loading="lazy" decoding="async" src={ph("p41-97")} alt="Silhouette of the cover hanging from an umbrella handle" className="absolute inset-0 h-full w-full object-contain opacity-90 mix-blend-luminosity" />
         <div className="absolute inset-0" style={{ background: `linear-gradient(90deg, #1C1838, transparent 30%), linear-gradient(0deg, ${NIGHT}aa, transparent 40%)` }} />
         <p className="label absolute bottom-5 right-5 text-right text-[#F3EEFF]/70">150 g · clips to the handle</p>
       </div>
@@ -562,6 +562,34 @@ export const umbrella: CaseStudy = {
           t: "list",
           items: ["The sleeve fits medium umbrellas only.", "We tested it ourselves, not with the people we surveyed.", "Next: a moulded case instead of a printed one, to make it smaller."],
         },
+      ],
+    },
+    {
+      id: "refined",
+      a: "The refined",
+      b: "design",
+      blocks: [
+        {
+          t: "text",
+          body: [
+            "After the course I took our own next step further and modelled a refined version in Fusion 360. It is a design proposal, not built or tested yet.",
+            "The case gets slimmer, 60 × 40 mm instead of about 70 mm, as two moulded shells. A snap clip grips the shaft just above the handle. Six drain holes let water out of the case, the strap loop is moulded in, and a pull tab on the top ring makes the sleeve easy to grab with wet hands.",
+          ],
+        },
+        {
+          t: "scrub",
+          frames: Array.from({ length: 12 }, (_, i) => `${U}/refined/fold/fold-f${String(i + 1).padStart(2, "0")}.webp`),
+          alt: "The refined cover's sleeve folding down into its case",
+          labels: ["Sleeve pulled up", "Folding down", "Folding down", "Folding down", "Rings stacking", "Rings stacking", "Rings stacking", "Rings stacking", "Almost in", "Almost in", "Into the case", "Packed"],
+        },
+        {
+          t: "row",
+          items: [
+            { src: `${U}/refined/hero.webp`, alt: "Refined cover pulled over a closed umbrella", caption: "Pulled over a closed umbrella" },
+            { src: `${U}/refined/collapsed.webp`, alt: "Refined cover folded into its case on the handle", caption: "Folded away on the handle" },
+          ],
+        },
+        { t: "img", src: `${U}/refined/exploded.webp`, alt: "Exploded view: clip, two case shells, sleeve on rings, top ring with pull tab", size: "wide", caption: "Clip, two moulded case shells, sleeve on rings, top ring with pull tab" },
       ],
     },
   ],

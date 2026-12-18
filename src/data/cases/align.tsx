@@ -38,7 +38,7 @@ function AlignHero() {
               {l.who}
             </span>
             <div className={l.wide ? "overflow-hidden rounded-[0.8rem] border-[5px] border-[#001534] bg-white" : "overflow-hidden rounded-[1.4rem] border-[5px] border-[#001534] bg-white"}>
-              <img src={l.src} alt={`${l.who} screen`} className="block w-full" />
+              <img loading="lazy" decoding="async" src={l.src} alt={`${l.who} screen`} className="block w-full" />
             </div>
           </motion.div>
         ))}
@@ -57,7 +57,7 @@ function AlignHero() {
         >
           Ravi is nearby.
         </motion.span>
-        <img src={`${A}/mascot-bob.webp`} alt="Bob the beaver, Align's mascot" className="block w-full drop-shadow-[0_10px_20px_rgba(0,0,0,.35)]" />
+        <img loading="lazy" decoding="async" src={`${A}/mascot-bob.webp`} alt="Bob the beaver, Align's mascot" className="block w-full drop-shadow-[0_10px_20px_rgba(0,0,0,.35)]" />
       </motion.div>
     </div>
   )

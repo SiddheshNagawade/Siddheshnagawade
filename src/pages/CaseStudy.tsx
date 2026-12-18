@@ -1,6 +1,6 @@
 import { useLazyVideo } from "@/lib/video"
 import { motion, useScroll, useTransform } from "framer-motion"
-import { useEffect, useRef } from "react"
+import { use, useEffect, useRef } from "react"
 import { useParams } from "react-router-dom"
 import { ArtCover, Thumb, RollText } from "@/components/site/bits"
 import { ProjectVisual } from "@/components/site/ProjectVisual"
@@ -8,7 +8,7 @@ import { useGo } from "@/components/site/Transition"
 import { Footer } from "@/components/site/Footer"
 import { PROJECTS, getProject, type Project } from "@/data/projects"
 import { EXPO, useIntroDone, useMedia } from "@/lib/motion"
-import { getCase } from "@/data/cases"
+import { loadCase } from "@/data/cases"
 import type { CaseStudy as Case, Chapter as CaseChapter } from "@/data/cases/types"
 import { BlockView, MotionCtx, ZoomProvider } from "@/components/site/case/Blocks"
 import { ChapterDial } from "@/components/site/case/ChapterDial"
@@ -206,7 +206,7 @@ function CaseHero({ k }: { k: Case }) {
         {k.hero.video ? (
           <HeroVideo src={k.hero.video} poster={k.hero.src} className="block w-full rounded-[1.1rem]" style={{ aspectRatio: k.hero.ratio }} />
         ) : (
-          <img src={k.hero.src} alt={k.hero.alt} className="block w-full rounded-[1.1rem]" />
+          <img src={k.hero.src} alt={k.hero.alt} fetchPriority="high" decoding="async" className="block w-full rounded-[1.1rem]" />
         )}
       </div>
     </motion.div>
@@ -216,7 +216,7 @@ function CaseHero({ k }: { k: Case }) {
 export default function CaseStudy() {
   const { slug } = useParams()
   const p = getProject(slug) ?? PROJECTS[0]
-  const k = getCase(p.slug)
+  const k = use(loadCase(p.slug))
   const index = PROJECTS.indexOf(p)
   const next = PROJECTS[(index + 1) % PROJECTS.length]
   const prev = PROJECTS[(index - 1 + PROJECTS.length) % PROJECTS.length]
@@ -229,31 +229,7 @@ export default function CaseStudy() {
     document.title = `${p.title} · Siddhesh Nagawade`
   }, [p.title])
 
-  // once the page is up, quietly fetch every picture further down, a few at
-  // a time, so nothing is still blank when you scroll to it
-  useEffect(() => {
-    if (!ready) return
-    let alive = true
-    const t = window.setTimeout(async () => {
-      const srcs = [...new Set([...document.querySelectorAll<HTMLImageElement>("main img")].map((im) => im.currentSrc || im.src).filter(Boolean))]
-      for (let k = 0; k < srcs.length && alive; k += 4) {
-        await Promise.all(
-          srcs.slice(k, k + 4).map(
-            (src) =>
-              new Promise<void>((done) => {
-                const im = new Image()
-                im.onload = im.onerror = () => done()
-                im.src = src
-              }),
-          ),
-        )
-      }
-    }, 600)
-    return () => {
-      alive = false
-      window.clearTimeout(t)
-    }
-  }, [ready, p.slug])
+  // pictures further down are lazy <img>s; the browser fetches them as you near them
 
   const { scrollYProgress: heroP } = useScroll({ target: heroRef, offset: ["start start", "end start"] })
   // on phones the cover sits right above the facts, so it stays still there

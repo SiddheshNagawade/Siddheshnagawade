@@ -40,7 +40,7 @@ function Spots({ src, alt, spots, caption, ratio }: { src: string; alt: string; 
   return (
     <div className="grid w-full items-center gap-6 md:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] md:gap-10">
       <div className="relative overflow-hidden rounded-[10px] shadow-[0_20px_40px_-18px_rgba(0,0,0,.4)]" style={{ aspectRatio: ratio }}>
-        <img src={src} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
+        <img loading="lazy" decoding="async" src={src} alt={alt} className="absolute inset-0 h-full w-full object-cover" />
         {spots.map((p, i) => (
           <button
             key={p.k}
@@ -118,7 +118,7 @@ function Rail() {
             setOn(best)
           }}
         >
-          <img src={im("rail")} alt="The tool rail of Line Accurate" className="absolute inset-0 h-full w-full" />
+          <img loading="lazy" decoding="async" src={im("rail")} alt="The tool rail of Line Accurate" className="absolute inset-0 h-full w-full" />
           <motion.span
             className="pointer-events-none absolute left-[6%] h-[7.6%] w-[88%] -translate-y-1/2 rounded-[10px] border-2"
             style={{ borderColor: LILAC, boxShadow: "0 0 0 4px rgba(204,139,237,.35)" }}

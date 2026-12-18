@@ -69,7 +69,7 @@ function DogWall() {
               transition={{ duration: 0.35 }}
               className="text-center"
             >
-              <img
+              <img loading="lazy" decoding="async"
                 src={`${F}/dogs/${d.n.toLowerCase()}.webp`}
                 alt={`${d.n}, marked ${d.m}`}
                 className="mx-auto aspect-square w-full max-w-[150px] rounded-full bg-white"
@@ -351,7 +351,7 @@ export const campusDog: CaseStudy = {
           t: "custom",
           node: (
             <figure className="w-full">
-              <img src={`${F}/qr.webp`} alt="The QR code printed on each container" className="block w-[62%] max-w-[260px] rounded-[16px] bg-white shadow-[0_18px_40px_-22px_rgba(0,0,0,.4)]" />
+              <img loading="lazy" decoding="async" src={`${F}/qr.webp`} alt="The QR code printed on each container" className="block w-[62%] max-w-[260px] rounded-[16px] bg-white shadow-[0_18px_40px_-22px_rgba(0,0,0,.4)]" />
               <figcaption className="label mt-3 text-ink/55">One code per container</figcaption>
             </figure>
           ),

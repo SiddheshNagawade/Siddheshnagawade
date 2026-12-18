@@ -279,18 +279,21 @@ function Scrub({ b }: { b: Extract<Block, { t: "scrub" }> }) {
   const [i, setI] = useState(0)
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] })
   useMotionValueEvent(scrollYProgress, "change", (v) => setI(Math.min(b.frames.length - 1, Math.max(0, Math.floor(v * b.frames.length)))))
+  // fetch the frames only once the block is near; until then just the first, lazily
+  const [near, setNear] = useState(false)
   useEffect(() => {
-    b.frames.forEach((s) => {
-      const im = new Image()
-      im.src = s
-    })
-  }, [b.frames])
+    const el = ref.current
+    if (!el || near) return
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: "100% 0px" })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [near])
   return (
     <div ref={ref} className="relative " style={{ height: `${Math.max(180, b.frames.length * 34)}vh` }}>
       <div className="sticky top-0 flex h-[100svh] flex-col justify-center">
         <div className="relative mx-auto w-full max-w-[min(1000px,118vh)] overflow-hidden rounded-[var(--case-radius,1rem)] bg-white">
-          {b.frames.map((s, k) => (
-            <img key={s} src={s} alt={k === i ? b.alt : ""} className={cn("w-full", k === 0 ? "relative max-h-[calc(100svh-7rem)] object-contain" : "absolute inset-0 h-full object-contain", k === i ? "opacity-100" : "opacity-0")} />
+          {(near ? b.frames : b.frames.slice(0, 1)).map((s, k) => (
+            <img key={s} src={s} alt={k === i ? b.alt : ""} loading={k === 0 ? "lazy" : undefined} decoding="async" className={cn("w-full", k === 0 ? "relative max-h-[calc(100svh-7rem)] object-contain" : "absolute inset-0 h-full object-contain", k === i ? "opacity-100" : "opacity-0")} />
           ))}
         </div>
         <div className="mx-auto mt-4 flex w-full max-w-[min(1000px,118vh)] items-center gap-4">
@@ -453,9 +456,9 @@ function Compare({ b }: { b: Extract<Block, { t: "compare" }> }) {
         onPointerMove={(e) => (e.buttons || e.pointerType === "mouse") && move(e.clientX)}
         onPointerDown={(e) => move(e.clientX)}
       >
-        <img src={b.after.src} alt={b.after.alt} className="block w-full" draggable={false} />
+        <img loading="lazy" decoding="async" src={b.after.src} alt={b.after.alt} className="block w-full" draggable={false} />
         <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `inset(0 ${100 - x}% 0 0)` }}>
-          <img src={b.before.src} alt={b.before.alt} className="block h-full w-full object-contain" draggable={false} />
+          <img loading="lazy" decoding="async" src={b.before.src} alt={b.before.alt} className="block h-full w-full object-contain" draggable={false} />
         </div>
         <div className="absolute inset-y-0 w-[2px] bg-accent" style={{ left: `${x}%` }}>
           <span className="label absolute top-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-accent px-3 py-1.5 text-accent-ink">⟷</span>
