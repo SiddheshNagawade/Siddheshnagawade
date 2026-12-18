@@ -163,6 +163,11 @@ export function mountPlayground(root, FOOTER_CONFIG) {
   let slingForkRight = { x: 164, y: 274 };
   let effectiveMaxPull = FOOTER_CONFIG.physics.maxPull;
   let worldScale = 1;
+  // Phones: the world is drawn mirrored so the sling sits bottom right under the
+  // right thumb and the stone flies left. Physics runs in unmirrored "logical"
+  // coordinates, so every direction check in the game stays valid.
+  let mirror = false;
+  const toLogicalX = (x) => (mirror ? width - x : x);
 
   // Physics World & Entities
   const engine = Engine.create({
@@ -258,6 +263,7 @@ export function mountPlayground(root, FOOTER_CONFIG) {
     groundY = groundRow * cellH;
 
     worldScale = Math.min(1, Math.max(0.52, width / 960));
+    mirror = width < 768;
 
     // In Boss Mode, pull the slingshot farther left to increase distance to the enemy castle!
     const isBossArena = gameMode === 'boss' || gameMode === 'boss_intro' || gameMode === 'boss_win';
@@ -300,6 +306,8 @@ export function mountPlayground(root, FOOTER_CONFIG) {
     loadedStone = null;
     isDragging = false;
     dragPointerId = null;
+    touchAim = false;
+    canvas.style.touchAction = '';
     hoveredBadgeId = null;
     hoveredUtilityId = null;
     downOnBadgeId = null;
@@ -332,22 +340,18 @@ export function mountPlayground(root, FOOTER_CONFIG) {
     staticWalls = [ground, rightWall, leftWall];
     World.add(world, staticWalls);
 
-    // Vertically stacked Diegetic Utility Targets in Top-Left Corner (clickable OR shootable!)
-    const utilR = Math.max(15, Math.round(18 * Math.max(0.84, worldScale)));
-    const utilX = Math.max(utilR + 18, Math.min(54, width * 0.048));
-    const resetY = 44;
-    const sfxY = 122; // 78px vertical separation so aiming at one never collides with the other
+    // Reset & Sound buttons: plain UI in screen coordinates, not physics bodies,
+    // so stones fly straight past them. Phones: small, side by side, top left.
+    const utilR = mirror ? 14 : Math.max(15, Math.round(18 * Math.max(0.84, worldScale)));
+    const utilX = mirror ? 26 : Math.max(utilR + 18, Math.min(54, width * 0.048));
+    const resetY = mirror ? 26 : 44;
+    const sfxY = mirror ? 26 : 122;
+    const sfxX = mirror ? utilX + 44 : utilX;
 
     const makeUtilityTarget = (id, x, y, borderColor, particleColors) => {
-      const body = Bodies.circle(x, y, utilR, {
-        isStatic: true,
-        restitution: 0.45,
-        label: `util_${id}`
-      });
-      World.add(world, body);
       return {
         id,
-        body,
+        body: null,
         x,
         y,
         radius: utilR,
@@ -363,7 +367,7 @@ export function mountPlayground(root, FOOTER_CONFIG) {
 
     utilityTargets = [
       makeUtilityTarget('reset', utilX, resetY, '#F4F4F1', ['#F4F4F1', '#D8D8D3', '#BCBCB6', '#FFFFFF']),
-      makeUtilityTarget('sfx', utilX, sfxY, ACC, [ACC, ACC2, '#F4F4F1', '#FFFFFF'])
+      makeUtilityTarget('sfx', sfxX, sfxY, ACC, [ACC, ACC2, '#F4F4F1', '#FFFFFF'])
     ];
   }
 
@@ -429,7 +433,7 @@ export function mountPlayground(root, FOOTER_CONFIG) {
     const s = worldScale;
     const pillarW = 20 * s;
     const beamH = 14 * s;
-    const badgeR = Math.max(13, Math.round(17 * s));
+    const badgeR = Math.max(mirror ? 15 : 13, Math.round(17 * s));
     const socials = FOOTER_CONFIG.socials;
 
     // Spread 3 independent fortified towers across the right half so each social badge
@@ -614,7 +618,7 @@ export function mountPlayground(root, FOOTER_CONFIG) {
   function buildBossArena() {
     const s = worldScale;
     const L = LEVELS[bossLevel];
-    const enemyR = Math.max(13, Math.round(16 * s));
+    const enemyR = Math.max(mirror ? 15 : 13, Math.round(16 * s));
     const platW = Math.round(64 * s);
     const platH = Math.round(13 * s);
 
@@ -958,7 +962,9 @@ export function mountPlayground(root, FOOTER_CONFIG) {
     targetObj.state = 'impacting';
     targetObj.impactStartTime = performance.now();
 
-    const { x, y, radius } = targetObj;
+    const { radius } = targetObj;
+    const x = toLogicalX(targetObj.x);
+    const y = targetObj.y;
     const accentColor = targetObj.id === 'sfx'
       ? (sfxEnabled ? '#85857F' : ACC)
       : targetObj.borderColor;
@@ -1634,12 +1640,32 @@ export function mountPlayground(root, FOOTER_CONFIG) {
   /* -----------------------------------------------------------------------
      POINTER & TOUCH INTERACTION (SLINGSHOT DRAG + DIRECT BADGE CLICK)
      ----------------------------------------------------------------------- */
-  function getCanvasPoint(evt) {
+  // Screen point (for the Reset / Sound buttons, which live in screen space)
+  function getScreenPoint(evt) {
     const rect = canvas.getBoundingClientRect();
-    return {
-      x: evt.clientX - rect.left,
-      y: evt.clientY - rect.top
-    };
+    return { x: evt.clientX - rect.left, y: evt.clientY - rect.top };
+  }
+  // Logical world point (unmirrored)
+  function getCanvasPoint(evt) {
+    const p = getScreenPoint(evt);
+    return { x: toLogicalX(p.x), y: p.y };
+  }
+
+  // Touch: big grab area. Any touch near the stone, or anywhere in the zone
+  // around the sling (the bottom corner under the thumb), starts aiming.
+  const TOUCH_GAIN = 1.7; // a short thumb drag reaches full power
+  let touchAim = false;
+  let aimStart = { x: 0, y: 0 };
+  function canStartAim(x, y, isTouch) {
+    if (!loadedStone) return false;
+    const dStone = Math.hypot(x - loadedStone.x, y - loadedStone.y);
+    const dAnchor = Math.hypot(x - slingAnchor.x, y - slingAnchor.y);
+    if (!isTouch) return dStone <= loadedStone.radius + 36 || dAnchor <= 56;
+    if (dStone <= loadedStone.radius + 64 || dAnchor <= 70) return true;
+    return x < slingAnchor.x + Math.max(110, width * 0.22) && y > slingAnchor.y - 60;
+  }
+  function setAimTouchAction(on) {
+    canvas.style.touchAction = on ? 'none' : '';
   }
 
   function findBadgeAt(x, y) {
@@ -1678,8 +1704,10 @@ export function mountPlayground(root, FOOTER_CONFIG) {
     ensureAudio();
     const pt = getCanvasPoint(evt);
     downPoint = pt;
+    if (isDragging) return; // ignore a second finger while aiming
 
-    const hitUtil = findUtilityTargetAt(pt.x, pt.y);
+    const sp = getScreenPoint(evt);
+    const hitUtil = findUtilityTargetAt(sp.x, sp.y);
     if (hitUtil) {
       downOnUtilityId = hitUtil.id;
       return;
@@ -1692,16 +1720,18 @@ export function mountPlayground(root, FOOTER_CONFIG) {
     }
 
     if (loadedStone) {
-      const distToStone = Math.hypot(pt.x - loadedStone.x, pt.y - loadedStone.y);
-      const distToAnchor = Math.hypot(pt.x - slingAnchor.x, pt.y - slingAnchor.y);
-      if (distToStone <= loadedStone.radius + 36 || distToAnchor <= 56) {
+      const isTouch = evt.pointerType !== 'mouse';
+      if (canStartAim(pt.x, pt.y, isTouch)) {
+        touchAim = isTouch;
+        aimStart = pt;
+        if (isTouch) setAimTouchAction(true);
         hasUserDragged = true;
         idleHintPullRatio = 0;
         bossBannerEl.classList.remove('is-visible');
         isDragging = true;
         dragPointerId = evt.pointerId;
-        canvas.setPointerCapture(evt.pointerId);
-        pullPos = clampPullPosition(pt.x, pt.y);
+        try { canvas.setPointerCapture(evt.pointerId); } catch (_) {}
+        pullPos = touchAim ? clampPullPosition(slingAnchor.x, slingAnchor.y) : clampPullPosition(pt.x, pt.y);
         loadedStone.x = pullPos.x;
         loadedStone.y = pullPos.y;
         canvas.style.cursor = 'grabbing';
@@ -1714,7 +1744,12 @@ export function mountPlayground(root, FOOTER_CONFIG) {
     const pt = getCanvasPoint(evt);
 
     if (isDragging && evt.pointerId === dragPointerId && loadedStone) {
-      pullPos = clampPullPosition(pt.x, pt.y);
+      pullPos = touchAim
+        ? clampPullPosition(
+            slingAnchor.x + (pt.x - aimStart.x) * TOUCH_GAIN,
+            slingAnchor.y + (pt.y - aimStart.y) * TOUCH_GAIN
+          )
+        : clampPullPosition(pt.x, pt.y);
       loadedStone.x = pullPos.x;
       loadedStone.y = pullPos.y;
       return;
@@ -1722,7 +1757,8 @@ export function mountPlayground(root, FOOTER_CONFIG) {
 
     const hoverBadge = findBadgeAt(pt.x, pt.y);
     hoveredBadgeId = hoverBadge ? hoverBadge.id : null;
-    const hoverUtil = findUtilityTargetAt(pt.x, pt.y);
+    const sp = getScreenPoint(evt);
+    const hoverUtil = findUtilityTargetAt(sp.x, sp.y);
     hoveredUtilityId = hoverUtil ? hoverUtil.id : null;
 
     if (hoverBadge || hoverUtil) {
@@ -1739,6 +1775,8 @@ export function mountPlayground(root, FOOTER_CONFIG) {
 
   function endDragOrClick(evt) {
     const pt = getCanvasPoint(evt);
+
+    if (isDragging && evt.pointerId !== dragPointerId) return;
 
     if (downOnUtilityId) {
       const u = utilityTargets.find(t => t.id === downOnUtilityId && t.state === 'idle');
@@ -1769,6 +1807,14 @@ export function mountPlayground(root, FOOTER_CONFIG) {
       dragPointerId = null;
       try { canvas.releasePointerCapture(evt.pointerId); } catch (_) {}
       canvas.style.cursor = 'default';
+      touchAim = false;
+      setAimTouchAction(false);
+      if (evt.type === 'pointercancel') {
+        // aborted (e.g. the browser took the gesture): put the stone back
+        pullPos = { x: slingAnchor.x, y: slingAnchor.y };
+        if (loadedStone) { loadedStone.x = slingAnchor.x; loadedStone.y = slingAnchor.y; }
+        return;
+      }
       launchStone();
     }
   }
@@ -1796,13 +1842,14 @@ export function mountPlayground(root, FOOTER_CONFIG) {
     const t = evt.touches[0];
     if (!t) return;
     const rect = canvas.getBoundingClientRect();
-    const x = t.clientX - rect.left;
+    const sx = t.clientX - rect.left;
     const y = t.clientY - rect.top;
-    const nearStone = loadedStone && (
-      Math.hypot(x - loadedStone.x, y - loadedStone.y) <= loadedStone.radius + 36 ||
-      Math.hypot(x - slingAnchor.x, y - slingAnchor.y) <= 56
-    );
-    if (nearStone || findBadgeAt(x, y) || findUtilityTargetAt(x, y)) evt.preventDefault();
+    const x = toLogicalX(sx);
+    if (canStartAim(x, y, true) || findBadgeAt(x, y) || findUtilityTargetAt(sx, y)) evt.preventDefault();
+  }, { passive: false });
+  // never let the page scroll while the sling is pulled
+  on(canvas, 'touchmove', (evt) => {
+    if (isDragging) evt.preventDefault();
   }, { passive: false });
 
   /* -----------------------------------------------------------------------
@@ -2095,10 +2142,11 @@ export function mountPlayground(root, FOOTER_CONFIG) {
         ctx.fillStyle = color;
         lastFill = color;
       }
-      ctx.fillText(ch, px, py);
+      ctx.fillText(ch, mirror ? width - px : px, py);
       if (alpha < 1) ctx.globalAlpha = 1;
       return;
     }
+    if (mirror) px = width - px;
     const a = alpha < 1 ? Math.round(alpha * 10) / 10 : 1;
     const key = mode + color + a;
     let b = batches.get(key);
@@ -2381,6 +2429,7 @@ export function mountPlayground(root, FOOTER_CONFIG) {
         const iconSize = r * 1.12;
         const scaleFactor = iconSize / 24;
         ctx.save();
+        if (mirror) ctx.scale(-1, 1);
         ctx.translate(-iconSize / 2, -iconSize / 2);
         ctx.scale(scaleFactor, scaleFactor);
         ctx.fillStyle = cfg.iconColor;
@@ -2393,6 +2442,11 @@ export function mountPlayground(root, FOOTER_CONFIG) {
       // Subtle hover cursor-label only when directly hovering with mouse
       if (isHovered) {
         ctx.save();
+        if (mirror) {
+          ctx.translate(width, 0);
+          ctx.scale(-1, 1);
+        }
+        const x = mirror ? width - badge.body.position.x : badge.body.position.x;
         ctx.font = `bold 10px ${MONO_FONT}`;
         const label = `${cfg.label} ↗`;
         const textW = ctx.measureText(label).width + 12;
@@ -2592,6 +2646,12 @@ export function mountPlayground(root, FOOTER_CONFIG) {
     }
 
     // Render Vertically Stacked Top-Left Utility Targets (Reset & Sound) with full burst animations
+    // they live in screen space, so undo the mirror while drawing them
+    if (mirror) {
+      ctx.save();
+      ctx.translate(width, 0);
+      ctx.scale(-1, 1);
+    }
     for (const u of utilityTargets) {
       if (u.state === 'burst') continue;
 
@@ -2708,6 +2768,7 @@ export function mountPlayground(root, FOOTER_CONFIG) {
 
       ctx.restore();
     }
+    if (mirror) ctx.restore();
 
     // Subtle pulsing grab ring around the stone during the idle Angry Birds pull-back hint
     if (!hasUserDragged && !isDragging && loadedStone && idleHintPullRatio > 0.05) {
@@ -2843,6 +2904,11 @@ export function mountPlayground(root, FOOTER_CONFIG) {
     }
 
     renderFixedAsciiMatrix(now);
+    // the matrix mirrors per glyph (text stays readable); the rest flips whole
+    if (mirror) {
+      ctx.translate(width, 0);
+      ctx.scale(-1, 1);
+    }
     drawSocialBadges(now);
 
     ctx.restore();

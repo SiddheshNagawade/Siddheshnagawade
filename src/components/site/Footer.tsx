@@ -104,7 +104,7 @@ const CONFIG: PlaygroundConfig = {
   accent: P.glow,
   accentLight: P.glowLight,
   sound: true,
-  height: (w) => (w < 768 ? 300 : 320),
+  height: (w) => (w < 768 ? 360 : 320),
 }
 
 function Playground() {
@@ -139,7 +139,7 @@ function Playground() {
     <section aria-label="A small game: knock down my social links with a slingshot" className="relative z-10 mt-[5vh] md:mt-[3vh]">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 pb-4 md:px-[3vw]">
         <p className="label text-paper/55">
-          Knock my socials down <span className="text-paper/35">or just click them</span>
+          Knock my socials down <span className="text-paper/35">or just <span className="[@media(pointer:coarse)]:hidden">click</span><span className="hidden [@media(pointer:coarse)]:inline">tap</span> them</span>
         </p>
       </div>
 
