@@ -180,9 +180,14 @@ export function Nav() {
                 </li>
               ))}
             </ul>
-            <a href={`mailto:${SITE.email}`} className="label text-paper/60">
-              {SITE.email}
-            </a>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <a href={`mailto:${SITE.email}`} className="label text-paper/60">
+                {SITE.email}
+              </a>
+              <a href={SITE.resume} target="_blank" rel="noopener" className="label text-accent">
+                Resume (PDF) ↗
+              </a>
+            </div>
           </motion.div>
         ) : null}
       </AnimatePresence>

@@ -169,6 +169,7 @@ export const lineAccurate: CaseStudy = {
   facts: [
     ["Made", "Aug 2025 to Apr 2026"],
     ["Live", "lineaccurate.vercel.app"],
+    ["Award", "1st place, Design Track, Syntax Error 2025, IIT Roorkee"],
   ],
   hero: { src: im("editor-drawing-finished"), alt: "A projection of a line drawn in Line Accurate, every line labelled in mm" },
   backdrop: <style>{FONT}</style>,

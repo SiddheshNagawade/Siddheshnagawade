@@ -5,7 +5,8 @@ export const SITE = {
   studying: "B.Des, IIT Roorkee",
   year: "3rd year", // EDIT if wrong
   city: "Roorkee, India",
-  email: "siddhesh.nagawade2006@gmail.com",
+  email: "siddhesh_kn@design.iitr.ac.in",
+  resume: "/resume/Siddhesh-Nagawade-Resume.pdf",
   availability: "Open to internships & collaborations", // EDIT
   openTo: "Internships & collaborations", // EDIT
   // only accounts with something on them: an empty profile does more harm than none

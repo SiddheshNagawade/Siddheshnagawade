@@ -227,6 +227,9 @@ export function Footer({ threaded = false, compact = false }: { threaded?: boole
                 </svg>
               </span>
             </Magnetic>
+            <a href={SITE.resume} target="_blank" rel="noopener" className="label mt-5 inline-flex items-center gap-2 text-paper/70 underline decoration-paper/30 underline-offset-4 transition-colors hover:text-accent">
+              Download my resume (PDF) ↗
+            </a>
           </div>
 
           <div data-anchor="signature" className={cn("relative w-[60vw] self-end md:mr-[2vw]", compact ? "md:w-[18vw]" : "md:w-[26vw]")} style={{ aspectRatio: `${SIG.w} / ${SIG.h}` }}>
