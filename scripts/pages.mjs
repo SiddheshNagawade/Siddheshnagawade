@@ -95,7 +95,18 @@ const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws
 const { renderPage } = await vite.ssrLoadModule("/src/static.tsx")
 const { SITE: me } = await vite.ssrLoadModule("/src/data/site.ts")
 const menu = `<nav><a href="/">${me.name}</a> <a href="/work">Work</a> <a href="/play">Extras</a> <a href="${me.resume}">Resume (PDF)</a> <a href="mailto:${me.email}">${me.email}</a></nav>`
-async function withWords(h, path) {
+// who made this and what the page is, in the form search engines read directly
+const person = { "@type": "Person", "@id": `${SITE}/#me`, name: me.name, url: `${SITE}/`, image: `${SITE}/me.jpg`, jobTitle: "Product designer", affiliation: { "@type": "CollegeOrUniversity", name: "IIT Roorkee" }, sameAs: me.socials.map((s) => s.href) }
+function facts(p) {
+  const about = !p
+    ? { "@type": "ProfilePage", url: `${SITE}/`, mainEntity: person }
+    : p.image
+      ? { "@type": "CreativeWork", name: p.alt, description: p.text, url: SITE + p.path, image: SITE + p.image, contributor: person }
+      : { "@type": "CollectionPage", name: p.title, description: p.text, url: SITE + p.path, author: person }
+  return `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...about }).replace(/</g, "\\u003c")}</script>`
+}
+async function withWords(h, path, p) {
+  h = swap(h, /<\/head>/, `  ${facts(p)}\n  </head>`)
   const words = wordsOnly(await renderPage(path))
   const n = words.replace(/<[^>]+>/g, " ").trim().split(/\s+/).length
   if (n < 60 || !words.includes("<h1>")) throw new Error(`${path}: only ${n} words, or no main title`)
@@ -119,7 +130,7 @@ for (const p of pages) {
     h = swap(h, /<meta property="og:image:alt"[^>]*>/, `<meta property="og:image:alt" content="${esc(p.alt)}" />`)
   }
   mkdirSync(`dist${p.path}`, { recursive: true })
-  writeFileSync(`dist${p.path}/index.html`, await withWords(h, p.path))
+  writeFileSync(`dist${p.path}/index.html`, await withWords(h, p.path, p))
 }
 await vite.close()
 console.log(`${pages.length} page files written`)
