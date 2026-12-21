@@ -1,5 +1,9 @@
 // After the build: gives every page its own HTML file, so search engines and
 // link previews see that page's title, description, picture and address.
+// Each file also carries the page's own words, for readers that don't run
+// scripts (many AI tools). They come from the real pages, so they never go
+// out of date. In a browser the live page replaces them straight away.
+import { createServer } from "vite"
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs"
 
 const SITE = "https://siddheshnagawade.vercel.app"
@@ -27,6 +31,77 @@ const swap = (h, re, to) => {
   if (!re.test(h)) throw new Error(`index.html is missing ${re}`)
   return h.replace(re, () => to)
 }
+/** Keeps the words, links and picture descriptions of a drawn page; drops the styling. */
+const KEEP = new Set("main section nav footer header article div h1 h2 h3 h4 p ul ol li dl dt dd a img figure figcaption blockquote strong em b table thead tbody tr th td".split(" "))
+const DROP = new Set("svg canvas video input select textarea script style template".split(" "))
+const VOID = new Set("img br hr input source link meta".split(" "))
+function wordsOnly(page) {
+  let out = ""
+  let skip = 0 // how many tags deep we are inside something dropped
+  const open = []
+  for (const [, comment, close, tag, attrs, self, text] of page.matchAll(/(<!--[\s\S]*?-->|<!doctype[^>]*>)|<(\/?)([a-zA-Z][\w-]*)((?:\s+[\w:-]+(?:="[^"]*")?)*)\s*(\/?)>|([^<]+)/gi)) {
+    if (comment) continue
+    if (text !== undefined) {
+      if (!skip) out += text
+      continue
+    }
+    const t = tag.toLowerCase()
+    if (close) {
+      const o = open.pop()
+      if (o?.tag !== t) throw new Error(`page text: </${t}> closes <${o?.tag}>`)
+      if (o.dropped) skip--
+      else if (!skip) out += o.end
+      continue
+    }
+    const attr = (k) => attrs.match(new RegExp(`\\s${k}="([^"]*)"`))?.[1]
+    const single = self || VOID.has(t)
+    if (skip || DROP.has(t) || attr("aria-hidden") === "true") {
+      if (!single) {
+        skip++
+        open.push({ tag: t, dropped: true })
+      }
+      continue
+    }
+    if (t === "img") {
+      if (attr("alt")) out += `<img src="${attr("src")}" alt="${attr("alt")}" loading="lazy">`
+      continue
+    }
+    if (t === "br") out += " "
+    if (single) continue
+    if (KEEP.has(t)) {
+      out += `<${t}${t === "a" && attr("href") ? ` href="${attr("href")}"` : ""}>`
+      // big animated titles hide their letters and carry the sentence as a label
+      if (/^h\d$/.test(t) && attr("aria-label")) out += attr("aria-label")
+      open.push({ tag: t, end: `</${t}>` })
+    } else {
+      out += " "
+      open.push({ tag: t, end: " " })
+    }
+  }
+  out = out.replace(/\s+/g, " ")
+  for (let was = ""; was !== out; ) {
+    was = out
+    out = out.replace(/<(\w+)[^>]*>\s*<\/\1>/g, " ").replace(/<div>\s*(<div>(?:(?!<\/?div>).)*<\/div>)\s*<\/div>/g, "$1")
+  }
+  return out.replace(/\s+/g, " ").replace(/ ([.,;:!?])(?=[\s<])/g, "$1").trim()
+}
+
+// what a visitor sees until the live page starts: the loading screen's own dark
+// sheet. It steps aside if scripts are off, or if they never arrive.
+const STILL = `<style>#still{padding:24px;max-width:760px;font-family:sans-serif;line-height:1.5}#still img{display:none}#sheet{position:fixed;inset:0;z-index:150;background:#0f0f0e;animation:sheet 0s 12s forwards}@keyframes sheet{to{visibility:hidden}}</style><noscript><style>#sheet{display:none}#still img{display:block;max-width:100%;height:auto}#still a{text-decoration:underline}</style></noscript><div id="sheet"></div>`
+
+const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: "custom", logLevel: "error" })
+const { renderPage } = await vite.ssrLoadModule("/src/static.tsx")
+const { SITE: me } = await vite.ssrLoadModule("/src/data/site.ts")
+const menu = `<nav><a href="/">${me.name}</a> <a href="/work">Work</a> <a href="/play">Extras</a> <a href="${me.resume}">Resume (PDF)</a> <a href="mailto:${me.email}">${me.email}</a></nav>`
+async function withWords(h, path) {
+  const words = wordsOnly(await renderPage(path))
+  const n = words.replace(/<[^>]+>/g, " ").trim().split(/\s+/).length
+  if (n < 60 || !words.includes("<h1>")) throw new Error(`${path}: only ${n} words, or no main title`)
+  return swap(h, /<div id="root"><\/div>/, `<div id="root">${STILL}<div id="still">${menu}${words}</div></div>`)
+}
+
+writeFileSync("dist/index.html", await withWords(html, "/"))
 for (const p of pages) {
   const [t, d, u] = [esc(p.title), esc(p.text), SITE + p.path]
   let h = html
@@ -43,6 +118,7 @@ for (const p of pages) {
     h = swap(h, /<meta property="og:image:alt"[^>]*>/, `<meta property="og:image:alt" content="${esc(p.alt)}" />`)
   }
   mkdirSync(`dist${p.path}`, { recursive: true })
-  writeFileSync(`dist${p.path}/index.html`, h)
+  writeFileSync(`dist${p.path}/index.html`, await withWords(h, p.path))
 }
+await vite.close()
 console.log(`${pages.length} page files written`)
