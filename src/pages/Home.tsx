@@ -16,7 +16,7 @@ import { scrollToId } from "@/lib/motion"
 export default function Home() {
   const { hash } = useLocation()
   useEffect(() => {
-    document.title = "Siddhesh Nagawade · Designer"
+    document.title = "Siddhesh Nagawade · Product Designer, IIT Roorkee"
     if (hash) window.setTimeout(() => scrollToId(hash.slice(1), true), 60)
   }, [hash])
 
