@@ -55,7 +55,7 @@ function wordsOnly(page) {
     }
     const attr = (k) => attrs.match(new RegExp(`\\s${k}="([^"]*)"`))?.[1]
     const single = self || VOID.has(t)
-    if (skip || DROP.has(t) || attr("aria-hidden") === "true") {
+    if (skip || DROP.has(t) || attr("aria-hidden") === "true" || attr("data-skip") !== undefined) {
       if (!single) {
         skip++
         open.push({ tag: t, dropped: true })
@@ -74,7 +74,8 @@ function wordsOnly(page) {
       if (/^h\d$/.test(t) && attr("aria-label")) out += attr("aria-label")
       open.push({ tag: t, end: `</${t}>` })
     } else {
-      out += " "
+      // rolling links hide their letters and carry the words as a label
+      out += /(^| )roll( |$)/.test(attr("class") ?? "") ? ` ${attr("aria-label")} ` : " "
       open.push({ tag: t, end: " " })
     }
   }

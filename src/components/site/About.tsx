@@ -36,13 +36,14 @@ export function About() {
         <h2 className="text-[9.6vw] font-[640] leading-[1] tracking-[-0.05em] md:text-[5vw]">
           <Line from="left">
             Hi, I&apos;m {SITE.first}
+            {/* no alt: it sits right after the name, and would read "Siddhesh Siddhesh" */}
             {/* a portrait like a sticker on the line: it rises above the words so the lines keep their spacing */}
             <span className="relative mx-[0.16em] inline-block h-[0.8em] w-[1.5em] align-[-0.08em]">
               <span
                 data-anchor="about-avatar"
                 className="absolute bottom-[-0.1em] left-0 block h-[1.9em] w-[1.5em] -rotate-[5deg] overflow-hidden rounded-[0.16em] bg-white shadow-[0_18px_40px_-18px_rgba(0,0,0,.45)] ring-[0.05em] ring-white transition-transform duration-700 ease-[var(--ease-expo)] hover:rotate-0"
               >
-                <img loading="lazy" decoding="async" src="/me.jpg" alt="Siddhesh" width={800} height={1000} className="absolute inset-0 h-full w-full object-cover" />
+                <img loading="lazy" decoding="async" src="/me.jpg" alt="" width={800} height={1000} className="absolute inset-0 h-full w-full object-cover" />
               </span>
             </span>
             ,

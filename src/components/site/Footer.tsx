@@ -139,13 +139,13 @@ function Playground() {
     <section aria-label="A small game: knock down my social links with a slingshot" className="relative z-10 mt-[5vh] md:mt-[3vh]">
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 pb-4 md:px-[3vw]">
         <p className="label text-paper/55">
-          Knock my socials down <span className="text-paper/35">or just <span className="[@media(pointer:coarse)]:hidden">click</span><span className="hidden [@media(pointer:coarse)]:inline">tap</span> them</span>
+          Knock my socials down <span className="text-paper/35">or just <span className="[@media(pointer:coarse)]:hidden">click</span><span data-skip="" className="hidden [@media(pointer:coarse)]:inline">tap</span> them</span>
         </p>
       </div>
 
       <div ref={root} className="af relative h-[300px] w-full overflow-hidden border-y border-paper/10 bg-night md:h-[320px]">
         <canvas data-af="canvas" data-native-cursor="" aria-label="Slingshot game: pull the stone back and let go to knock down my social links" />
-        <div data-af="toast" className="af-toast" role="status" aria-live="polite">
+        <div data-af="toast" data-skip="" className="af-toast" role="status" aria-live="polite">
           <a data-af="toast-link" href="#" target="_blank" rel="noopener noreferrer" className="af-toast__link">
             <span className="af-toast__star">★</span>
             <span data-af="toast-text" />
@@ -247,7 +247,7 @@ export function Footer({ threaded = false, compact = false }: { threaded?: boole
         <ul className="flex flex-wrap gap-x-6 gap-y-2">
           {SITE.socials.map((s) => (
             <li key={s.label}>
-              <a href={s.href} target="_blank" rel="noreferrer" className="roll-host text-paper/70 transition-colors hover:text-accent">
+              <a href={s.href} target="_blank" rel="noreferrer" className="roll-host -my-4 inline-block py-4 text-[13px] text-paper/80 transition-colors hover:text-accent">
                 <RollText text={s.label} />
               </a>
             </li>

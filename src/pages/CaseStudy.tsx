@@ -320,7 +320,15 @@ export default function CaseStudy() {
             ].map(([kk, v], i) => (
               <motion.div key={kk} style={{ marginLeft: `calc(${[0, 3, 1, 4, 2, 0, 3, 1][i % 8]}vw * var(--k))` }} initial={{ opacity: 0, x: 20 }} animate={ready ? { opacity: 1, x: 0 } : undefined} transition={{ duration: 0.9, ease: EXPO, delay: 0.7 + i * 0.07 }}>
                 <dt className="label text-muted">{kk}</dt>
-                <dd className="mt-1 text-[16px] font-[550] tracking-[-0.01em]">{v}</dd>
+                <dd className="mt-1 text-[16px] font-[550] tracking-[-0.01em]">
+                  {kk === "Live" ? (
+                    <a href={`https://${v}`} target="_blank" rel="noopener" className="underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink">
+                      {v} ↗
+                    </a>
+                  ) : (
+                    v
+                  )}
+                </dd>
               </motion.div>
             ))}
           </dl>
@@ -363,7 +371,7 @@ export default function CaseStudy() {
         <div className="mt-12 flex flex-wrap items-center gap-x-10 gap-y-3">
           <PageLink to={`/work/${prev.slug}`} label={prev.title} className="roll-host inline-block label text-left text-ink/60 hover:text-ink">
             {/* the rolling letters can't wrap, so phones get plain text that can */}
-            <span className="md:hidden">{`← ${prev.hook}`}</span>
+            <span data-skip="" className="md:hidden">{`← ${prev.hook}`}</span>
             <span className="hidden md:inline">
               <RollText text={`← ${prev.hook}`} />
             </span>
