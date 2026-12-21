@@ -227,8 +227,9 @@ export function Footer({ threaded = false, compact = false }: { threaded?: boole
                 </svg>
               </span>
             </Magnetic>
-            <a href={SITE.resume} target="_blank" rel="noopener" className="label mt-5 inline-flex items-center gap-2 text-paper/70 underline decoration-paper/30 underline-offset-4 transition-colors hover:text-accent">
-              Download my resume (PDF) ↗
+            <a href={SITE.resume} target="_blank" rel="noopener" className="mt-3 flex h-14 w-fit items-center gap-3 rounded-full border-2 border-accent bg-night px-6 text-[16px] font-[620] tracking-[-0.02em] text-accent transition-colors duration-300 hover:bg-accent hover:text-accent-ink md:h-16 md:px-8 md:text-[19px]">
+              Download my resume
+              <span aria-hidden="true">↓</span>
             </a>
           </div>
 

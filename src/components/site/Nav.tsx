@@ -108,10 +108,11 @@ export function Nav() {
           animate={ready ? { opacity: 1 } : undefined}
           transition={{ duration: 0.8, ease: EXPO, delay: 0.1 }}
         >
-          <ul className="flex items-center gap-8">
+          <ul className="flex items-center gap-5 xl:gap-8">
             {/* Play lives in the small pill beside the work bar on big screens */}
             {LINKS.filter((l) => l.id !== "play").map((l) => (
-              <li key={l.id}>
+              // the work bar sits in the middle on work pages: smaller laptops drop About to leave it room
+              <li key={l.id} className={l.id === "about" && !home ? "hidden xl:block" : undefined}>
                 <button
                   type="button"
                   aria-current={active === l.id ? "true" : undefined}
@@ -126,6 +127,12 @@ export function Nav() {
                 </button>
               </li>
             ))}
+            {/* white here turns dark on light pages and stays white on dark ones */}
+            <li>
+              <a href={SITE.resume} target="_blank" rel="noopener" className="flex h-10 items-center rounded-full bg-white px-5 text-[15px] font-[620] tracking-[-0.01em] text-black transition-transform duration-300 hover:scale-[1.05]">
+                Resume ↗
+              </a>
+            </li>
           </ul>
         </motion.nav>
       </motion.header>
@@ -138,6 +145,9 @@ export function Nav() {
         transition={{ duration: 0.8, ease: EXPO }}
       >
         <div className="pointer-events-auto flex items-center gap-2 md:hidden">
+          <a href={SITE.resume} target="_blank" rel="noopener" className="flex h-10 items-center rounded-full bg-accent px-4 text-[13px] font-[650] text-accent-ink">
+            Resume ↗
+          </a>
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
@@ -180,14 +190,9 @@ export function Nav() {
                 </li>
               ))}
             </ul>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-              <a href={`mailto:${SITE.email}`} className="label text-paper/60">
-                {SITE.email}
-              </a>
-              <a href={SITE.resume} target="_blank" rel="noopener" className="label text-accent">
-                Resume (PDF) ↗
-              </a>
-            </div>
+            <a href={`mailto:${SITE.email}`} className="label text-paper/60">
+              {SITE.email}
+            </a>
           </motion.div>
         ) : null}
       </AnimatePresence>

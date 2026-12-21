@@ -4,7 +4,6 @@ import {
   siArduino,
   siAutodesk,
   siBlender,
-  siClaude,
   siDavinciresolve,
   siFigma,
   siFramer,
@@ -79,10 +78,9 @@ const GROUPS: { verb: string; line: string; tools: Tool[] }[] = [
     ],
   },
   {
-    verb: "Build with AI",
-    line: "I design it, AI writes the code",
+    verb: "Build & code",
+    line: "Working web apps and games",
     tools: [
-      { name: "Claude Code", mark: logo(siClaude) },
       { name: "Godot, for games", mark: logo(siGodotengine) },
       { name: "React, for web prototypes", mark: logo(siReact) },
       { name: "Python, for study data", mark: logo(siPython) },

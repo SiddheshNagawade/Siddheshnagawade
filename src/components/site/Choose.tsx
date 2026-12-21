@@ -1,6 +1,6 @@
 import { motion } from "framer-motion"
 import { useState } from "react"
-import { useGo } from "./Transition"
+import { PageLink } from "./PageLink"
 import { InlinePic, Peek } from "./InlinePic"
 import { CATEGORIES, PROJECTS, inCategory, type Category } from "@/data/projects"
 import { EXPO } from "@/lib/motion"
@@ -18,7 +18,6 @@ const WORDS: Record<Category, string> = {
  * the words, and they open up when you point at it.
  */
 export function Choose() {
-  const go = useGo()
   const [on, setOn] = useState<Category | null>(null)
 
   return (
@@ -39,13 +38,13 @@ export function Choose() {
           const pics = inCategory(c.id).filter((p) => p.cover && p.folder === c.id).slice(0, 3)
           return (
             <span key={c.id}>
-              <button
-                type="button"
+              <PageLink
+                to={`/work?c=${c.id}`}
+                label={c.label}
                 data-cursor="See these"
                 onPointerEnter={() => setOn(c.id)}
                 onFocus={() => setOn(c.id)}
-                onClick={() => go(`/work?c=${c.id}`, c.label)}
-                className={cn("text-left font-[760] tracking-[-0.05em] transition-colors duration-300", on && on !== c.id ? "text-ink/25" : "text-ink")}
+                className={cn("inline-block text-left font-[760] tracking-[-0.05em] transition-colors duration-300", on && on !== c.id ? "text-ink/25" : "text-ink")}
               >
                 {WORDS[c.id]}
                 <span className="ml-[0.15em] whitespace-nowrap">
@@ -54,7 +53,7 @@ export function Choose() {
                   ))}
                   <span className="font-[300] text-ink/25">{i < CATEGORIES.length - 2 ? "," : i === CATEGORIES.length - 2 ? "," : "."}</span>
                 </span>
-              </button>
+              </PageLink>
               {i === CATEGORIES.length - 2 ? <span className="text-ink/25"> or </span> : " "}
             </span>
           )
@@ -71,18 +70,18 @@ export function Choose() {
       ))}
 
       <div className="mt-[6vh] flex flex-col items-start gap-4 md:flex-row md:items-center md:gap-10">
-        <button
-          type="button"
-          onClick={() => go("/work", "All work")}
+        <PageLink
+          to="/work"
+          label="All work"
           className="group inline-flex items-center gap-3 text-[18px] font-[600] tracking-[-0.02em] md:text-[22px]"
         >
           <span className="grid h-10 w-10 place-items-center rounded-full bg-accent text-accent-ink transition-transform duration-500 group-hover:-rotate-45">→</span>
           Or just show me everything
-        </button>
+        </PageLink>
         {/* the side work, one step away from the main work */}
-        <button
-          type="button"
-          onClick={() => go("/play", "Extras")}
+        <PageLink
+          to="/play"
+          label="Extras"
           className="group inline-flex items-center gap-3 text-[18px] font-[600] tracking-[-0.02em] text-ink/60 transition-colors hover:text-ink md:text-[22px]"
         >
           <span className="grid h-10 w-10 place-items-center rounded-full bg-ink text-accent transition-transform duration-500 group-hover:scale-110">
@@ -91,7 +90,7 @@ export function Choose() {
             </svg>
           </span>
           Films and posters, for fun
-        </button>
+        </PageLink>
       </div>
     </section>
   )

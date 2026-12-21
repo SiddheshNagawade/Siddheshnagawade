@@ -2,7 +2,7 @@ import { AnimatePresence, LayoutGroup, motion } from "framer-motion"
 import { useEffect } from "react"
 import { useSearchParams } from "react-router-dom"
 import { Thumb } from "@/components/site/bits"
-import { useGo } from "@/components/site/Transition"
+import { PageLink } from "@/components/site/PageLink"
 import { Footer } from "@/components/site/Footer"
 import { CATEGORIES, PROJECTS, categoryOf, inCategory, type Category, type Project } from "@/data/projects"
 import { EXPO, useIntroDone } from "@/lib/motion"
@@ -14,7 +14,6 @@ import { EXPO, useIntroDone } from "@/lib/motion"
  * offered twice. The heading simply names what is showing.
  */
 export default function WorkIndex() {
-  const go = useGo()
   const ready = useIntroDone()
   const [params] = useSearchParams()
   const raw = params.get("c")
@@ -52,7 +51,7 @@ export default function WorkIndex() {
             <motion.ul layout className="grid gap-x-[1.8vw] gap-y-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-y-12">
               <AnimatePresence mode="popLayout">
                 {list.map((p, i) => (
-                  <Card key={p.slug} p={p} i={i} onOpen={() => go(`/work/${p.slug}`, p.title)} />
+                  <Card key={p.slug} p={p} i={i} />
                 ))}
               </AnimatePresence>
             </motion.ul>
@@ -69,7 +68,7 @@ export default function WorkIndex() {
  * first right under it, then the name and kind small. Nothing needs a hover
  * to be seen; pointing only lets the picture lean in a little.
  */
-function Card({ p, i, onOpen }: { p: Project; i: number; onOpen: () => void }) {
+function Card({ p, i }: { p: Project; i: number }) {
   return (
     <motion.li
       layout
@@ -78,7 +77,7 @@ function Card({ p, i, onOpen }: { p: Project; i: number; onOpen: () => void }) {
       exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.2 } }}
       transition={{ duration: 0.7, ease: EXPO, delay: Math.min(i, 8) * 0.04 }}
     >
-      <button type="button" data-cursor="Open project" onClick={onOpen} className="group block w-full text-left">
+      <PageLink to={`/work/${p.slug}`} label={p.title} data-cursor="Open project" className="group block w-full text-left">
         <span className="relative block aspect-[16/10] overflow-hidden rounded-[1rem]" style={{ background: p.tint ?? "#e8e8e4" }}>
           <span className="absolute inset-0 transition-transform duration-[900ms] ease-[var(--ease-expo)] group-hover:scale-[1.04] group-focus-visible:scale-[1.04]">
             <Thumb p={p} w={760} h={475} />
@@ -88,7 +87,7 @@ function Card({ p, i, onOpen }: { p: Project; i: number; onOpen: () => void }) {
         <span className="label mt-1.5 block text-muted">
           <span className="text-ink">{p.title}</span> · {p.kind.split(" · ")[0]}
         </span>
-      </button>
+      </PageLink>
     </motion.li>
   )
 }

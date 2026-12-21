@@ -2,7 +2,7 @@ import { motion, useMotionValue, useMotionValueEvent, useScroll, useTransform, t
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import { ProjectVisual } from "./ProjectVisual"
 import { RollText } from "./bits"
-import { useGo } from "./Transition"
+import { PageLink } from "./PageLink"
 import { FEATURED, type Project } from "@/data/projects"
 import { getLenis, reducedMotion, scrollToY } from "@/lib/motion"
 import { READ, Track, addTimed, lineWidth, loop, type Pt } from "@/lib/thread"
@@ -100,7 +100,6 @@ function buildLine({ vw, vh, top, inX }: Geo) {
 /* ---- one project on the stage ---------------------------------------------- */
 
 function Card({ p, i, prog, phone }: { p: Project; i: number; prog: MotionValue<number>; phone: boolean }) {
-  const go = useGo()
   const c = centre(i)
   const at = [c - 1.15, c - 0.75, c - 0.25, c + 0.25, c + 0.7, c + 1.5]
   const x = useTransform(prog, at, phone ? ["74vw", "60vw", "0vw", "0vw", "-52vw", "-56vw"] : ["62vw", "44vw", "0vw", "0vw", "-37vw", "-40vw"])
@@ -115,23 +114,23 @@ function Card({ p, i, prog, phone }: { p: Project; i: number; prog: MotionValue<
 
   return (
     <motion.div className="absolute left-1/2 top-[57%] -translate-x-1/2 -translate-y-1/2 will-change-[transform,filter] md:top-[55%]" style={{ x, scale, rotate, opacity, filter, visibility, zIndex }}>
-      <button
-        type="button"
+      <PageLink
+        to={`/work/${p.slug}`}
+        label={p.title}
         data-cursor="Open project"
         aria-label={`${p.title}: open the project`}
-        onClick={() => go(`/work/${p.slug}`, p.title)}
         className={cn("group block text-left", WIDTH[p.shape])}
       >
         <span className="block transition-transform duration-700 ease-[var(--ease-expo)] group-hover:scale-[1.025]">
           <ProjectVisual p={p} />
         </span>
-      </button>
+      </PageLink>
     </motion.div>
   )
 }
 
 /** The name and the words about the project in front. */
-function Caption({ p, i, prog, onOpen }: { p: Project; i: number; prog: MotionValue<number>; onOpen: () => void }) {
+function Caption({ p, i, prog }: { p: Project; i: number; prog: MotionValue<number> }) {
   const c = centre(i)
   const y = useTransform(prog, [c - 0.5, c - 0.2, c + 0.28, c + 0.55], ["110%", "0%", "0%", "-110%"])
   const shown = useTransform(prog, [c - 0.5, c - 0.45, c + 0.5, c + 0.55], [0, 1, 1, 0])
@@ -162,10 +161,10 @@ function Caption({ p, i, prog, onOpen }: { p: Project; i: number; prog: MotionVa
           {p.kind} · {p.year}
         </p>
         <p className="mt-2 hidden text-[15px] leading-snug md:block md:text-[17px]">{p.line}</p>
-        <button type="button" onClick={onOpen} className="roll-host label mt-3 inline-flex items-center gap-2 text-ink">
+        <PageLink to={`/work/${p.slug}`} label={p.title} className="roll-host label mt-3 inline-flex items-center gap-2 text-ink">
           <span className="grain-fill h-2 w-2 rounded-full" />
           <RollText text="Open project →" />
-        </button>
+        </PageLink>
       </motion.div>
     </>
   )
@@ -174,7 +173,6 @@ function Caption({ p, i, prog, onOpen }: { p: Project; i: number; prog: MotionVa
 /* ---- the stage ------------------------------------------------------------- */
 
 export function Works() {
-  const go = useGo()
   const sectionRef = useRef<HTMLElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const gapRef = useRef<HTMLSpanElement>(null)
@@ -358,7 +356,7 @@ export function Works() {
 
         <div className="pointer-events-none absolute inset-0 z-10">
           {FEATURED.map((p, i) => (
-            <Caption key={p.slug} p={p} i={i} prog={prog} onOpen={() => go(`/work/${p.slug}`, p.title)} />
+            <Caption key={p.slug} p={p} i={i} prog={prog} />
           ))}
         </div>
 

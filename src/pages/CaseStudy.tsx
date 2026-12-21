@@ -4,7 +4,7 @@ import { use, useEffect, useRef } from "react"
 import { useParams } from "react-router-dom"
 import { ArtCover, Thumb, RollText } from "@/components/site/bits"
 import { ProjectVisual } from "@/components/site/ProjectVisual"
-import { useGo } from "@/components/site/Transition"
+import { PageLink } from "@/components/site/PageLink"
 import { Footer } from "@/components/site/Footer"
 import { PROJECTS, getProject, type Project } from "@/data/projects"
 import { EXPO, useIntroDone, useMedia } from "@/lib/motion"
@@ -220,7 +220,6 @@ export default function CaseStudy() {
   const index = PROJECTS.indexOf(p)
   const next = PROJECTS[(index + 1) % PROJECTS.length]
   const prev = PROJECTS[(index - 1 + PROJECTS.length) % PROJECTS.length]
-  const go = useGo()
   const ready = useIntroDone()
   const heroRef = useRef<HTMLElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
@@ -340,9 +339,9 @@ export default function CaseStudy() {
       {/* next project */}
       <section className="relative overflow-hidden bg-paper-2 px-4 py-[10vh] md:px-[3vw]">
         <p className="label text-muted">Next up</p>
-        <button
-          type="button"
-          onClick={() => go(`/work/${next.slug}`, next.title)}
+        <PageLink
+          to={`/work/${next.slug}`}
+          label={next.title}
           className="group relative mt-6 block w-full text-left"
         >
           <span className="grid items-center gap-6 md:grid-cols-[1fr_30vw] md:gap-[4vw]">
@@ -360,18 +359,18 @@ export default function CaseStudy() {
               </span>
             </span>
           </span>
-        </button>
+        </PageLink>
         <div className="mt-12 flex flex-wrap items-center gap-x-10 gap-y-3">
-          <button type="button" onClick={() => go(`/work/${prev.slug}`, prev.title)} className="roll-host label text-left text-ink/60 hover:text-ink">
+          <PageLink to={`/work/${prev.slug}`} label={prev.title} className="roll-host inline-block label text-left text-ink/60 hover:text-ink">
             {/* the rolling letters can't wrap, so phones get plain text that can */}
             <span className="md:hidden">{`← ${prev.hook}`}</span>
             <span className="hidden md:inline">
               <RollText text={`← ${prev.hook}`} />
             </span>
-          </button>
-          <button type="button" onClick={() => go("/work", "All work")} className="roll-host label text-ink/60 hover:text-ink">
+          </PageLink>
+          <PageLink to="/work" label="All work" className="roll-host inline-block label text-ink/60 hover:text-ink">
             <RollText text="All work" />
-          </button>
+          </PageLink>
         </div>
       </section>
 

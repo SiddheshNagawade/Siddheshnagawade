@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react"
 import { useLocation, useSearchParams } from "react-router-dom"
 import { Thumb } from "./bits"
 import { useGo } from "./Transition"
+import { PageLink } from "./PageLink"
 import { CATEGORIES, categoryOf, getProject, inCategory, PROJECTS, type Category } from "@/data/projects"
 import { EXPO, useIntroDone, useMedia } from "@/lib/motion"
 import { cn } from "@/lib/utils"
@@ -150,11 +151,11 @@ export function WorkBar() {
                     const here = p.slug === current?.slug
                     return (
                       <li key={p.slug}>
-                        <button
-                          type="button"
-                          disabled={here}
-                          onClick={() => go(`/work/${p.slug}`, p.title)}
-                          className="group flex w-full items-center gap-3 rounded-[0.9rem] p-2 text-left transition-colors duration-200 hover:bg-paper/8 disabled:cursor-default disabled:hover:bg-transparent"
+                        <PageLink
+                          to={`/work/${p.slug}`}
+                          label={p.title}
+                          aria-current={here ? "page" : undefined}
+                          className="group flex w-full items-center gap-3 rounded-[0.9rem] p-2 text-left transition-colors duration-200 hover:bg-paper/8 aria-[current=page]:pointer-events-none"
                         >
                           <span className="relative block h-10 w-14 shrink-0 overflow-hidden rounded-md">
                             <Thumb p={p} w={112} h={80} />
@@ -168,18 +169,18 @@ export function WorkBar() {
                           ) : (
                             <span className="shrink-0 pr-1 transition-transform duration-300 group-hover:translate-x-1">→</span>
                           )}
-                        </button>
+                        </PageLink>
                       </li>
                     )
                   })}
                 </ul>
-                <button
-                  type="button"
-                  onClick={() => go(`/work?c=${open}`, categoryOf(open).label)}
+                <PageLink
+                  to={`/work?c=${open}`}
+                  label={categoryOf(open).label}
                   className="label mt-1 block w-full rounded-[0.9rem] px-3 py-3 text-left text-paper/60 transition-colors hover:bg-paper/8 hover:text-paper"
                 >
                   {`See all ${categoryOf(open).label} →`}
-                </button>
+                </PageLink>
               </motion.div>
             </div>
           ) : null}
