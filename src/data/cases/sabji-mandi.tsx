@@ -274,7 +274,7 @@ function Parts() {
 export const sabjiMandi: CaseStudy = {
   slug: "sabji-mandi",
   intro:
-    "Vegetable sellers in Roorkee build their stall from loose crates every morning and pull it apart every night. We spent time in both town mandis, built a crowd simulator to see where the market jams, and designed a stall that slides open from one box.",
+    "Vegetable sellers in Roorkee build their stall from loose crates every morning and pull it apart every night. We spent time in both town mandis, used a crowd simulator to see where the market jams, and designed a stall that slides open from one box.",
   facts: [
     ["Course", "DEC-399 Community Outreach"],
     ["Brief", "CORE-MKT-029, walkable sabji mandis"],
@@ -343,7 +343,7 @@ export const sabjiMandi: CaseStudy = {
         {
           t: "text",
           body: [
-            "Photos showed us the jams. They couldn't show why a lane locks or which change would help. So I built a small crowd simulator in the browser.",
+            "Photos showed us the jams. They couldn't show why a lane locks or which change would help. So we used a small crowd simulator in the browser.",
             "You trace the market on a 1 m grid, place stalls and gates, and run shoppers and carts through it. Our trace of the old mandi is 84 by 56 m with 128 stalls.",
           ],
         },

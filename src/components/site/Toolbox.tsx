@@ -7,10 +7,11 @@ import {
   siDavinciresolve,
   siFigma,
   siFramer,
+  siGithub,
   siGodotengine,
   siMiro,
-  siPython,
-  siReact,
+  siSupabase,
+  siVercel,
 } from "simple-icons"
 import { EXPO } from "@/lib/motion"
 import { cn } from "@/lib/utils"
@@ -78,12 +79,13 @@ const GROUPS: { verb: string; line: string; tools: Tool[] }[] = [
     ],
   },
   {
-    verb: "Build & code",
-    line: "Working web apps and games",
+    verb: "Build & launch",
+    line: "Working apps and games",
     tools: [
       { name: "Godot, for games", mark: logo(siGodotengine) },
-      { name: "React, for web prototypes", mark: logo(siReact) },
-      { name: "Python, for study data", mark: logo(siPython) },
+      { name: "Supabase, for data and logins", mark: logo(siSupabase) },
+      { name: "Vercel, to put sites live", mark: logo(siVercel) },
+      { name: "GitHub", mark: logo(siGithub) },
     ],
   },
   {

@@ -320,7 +320,7 @@ export const vaultRun: CaseStudy = {
           t: "text",
           body: [
             "A falling weight on its own would drop in a second. An escapement stops that. It lets a toothed wheel turn one tooth at a time, once per swing of a pendulum.",
-            "I wrote a Python script for Fusion 360 that builds the whole escapement with working joints. That let us drive the motion on screen and check it before cutting a single part.",
+            "We set up the whole escapement in Fusion 360 with working joints. That let us drive the motion on screen and check it before cutting a single part.",
           ],
         },
         { t: "text", body: ["Scroll to let the door down 212 mm over the maze, as in our Fusion model. On the toy, the pendulum lets it through one tick at a time."] },
@@ -330,7 +330,7 @@ export const vaultRun: CaseStudy = {
           alt: "The Vault Run door coming down in our Fusion 360 model",
           labels: ["Door up, maze open", "First tick", "Ticking down", "Ticking down", "A quarter down", "A quarter down", "Ticking down", "Halfway", "Halfway", "Ticking down", "Three quarters", "Three quarters", "Almost shut", "Door shut"],
         },
-        { t: "video", src: `${V}/escapement.mp4`, poster: `${V}/escapement.webp`, loop: true, size: "wide", ratio: "16/9", caption: "The escapement simulation from that script. Full view on the left, close up of the escape wheel on the right." },
+        { t: "video", src: `${V}/escapement.mp4`, poster: `${V}/escapement.webp`, loop: true, size: "wide", ratio: "16/9", caption: "The escapement simulation in Fusion 360. Full view on the left, close up of the escape wheel on the right." },
         {
           t: "steps",
           items: [
