@@ -478,18 +478,18 @@ export const wildroam: CaseStudy = {
     },
     {
       id: "judgement",
-      a: "Where I",
-      b: "stepped in",
+      a: "What I",
+      b: "decided",
       blocks: [
         {
           t: "text",
           body: [
-            "I direct the game and AI writes the code. It builds fast, so most of my work is playing the result and saying what is wrong with it.",
+            "I design the world, its rules, how the animals behave and what every piece of gear does. AI writes the code to that design. Here are three times the first version missed the idea, and what I decided instead.",
           ],
         },
         {
           t: "pairs",
-          heads: ["What the AI built", "What I changed, and why"],
+          heads: ["First version from AI", "My decision, and why"],
           items: [
             ["A workbench full of blocky parts, floating hands and a grid", "Thin neon lines and one item at a time, because everything on it was fighting for attention"],
             ["Special animals that glow three times brighter at night", "You find them by signs and tracks at any hour, because the glow would make people hunt only at night"],

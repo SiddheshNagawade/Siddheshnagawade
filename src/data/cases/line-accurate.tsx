@@ -328,19 +328,19 @@ export const lineAccurate: CaseStudy = {
     },
     {
       id: "judgement",
-      a: "Where I",
-      b: "stepped in",
+      a: "What I",
+      b: "decided",
       blocks: [
         {
           t: "text",
           lead: true,
           body: [
-            "I decide how the board should feel and AI writes the code. What it gave me first worked like any drawing app, so I kept using it and sent back whatever didn't feel like a drawing board.",
+            "I designed the board: the sheet, the tools, and how each line behaves under your cursor. AI wrote the code. Its first version worked like any drawing app, so I kept refining it until it felt like a drawing board.",
           ],
         },
         {
           t: "pairs",
-          heads: ["What the AI built", "What I changed, and why"],
+          heads: ["First version from AI", "My decision, and why"],
           items: [
             ["Grid squares that didn't match real lengths", "Small square 1 mm, big square 10 mm, like graph paper"],
             ["Lines that started away from the cursor", "Every tool draws exactly at its tip, and the cursor changes with the tool"],

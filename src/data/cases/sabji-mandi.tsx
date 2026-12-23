@@ -369,7 +369,7 @@ export const sabjiMandi: CaseStudy = {
         },
         {
           t: "text",
-          body: ["We made it for more than this one market. Anyone can trace their own mandi and test a change before moving a single stall. AI wrote the code. Marking every number as measured, assumed or from a paper was our rule, so a good looking heat map can't pass for proof."],
+          body: ["We made it for more than this one market. Anyone can trace their own mandi and test a change before moving a single stall. We designed the tool and what it measures, and AI wrote the code. Marking every number as measured, assumed or from a paper was our rule, so a good looking heat map can't pass for proof."],
         },
         {
           t: "steps",

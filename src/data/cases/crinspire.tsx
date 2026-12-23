@@ -300,19 +300,19 @@ export const crinspire: CaseStudy = {
     },
     {
       id: "judgement",
-      a: "Where I",
-      b: "stepped in",
+      a: "What I",
+      b: "decided",
       blocks: [
         {
           t: "text",
           lead: true,
           body: [
-            "I decide what the product does and how it behaves. AI writes the code. It was fast, and it was wrong in ways I only saw once real papers went in.",
+            "I designed the product: how the exam screen behaves, every path through it, and what happens when something goes wrong. AI wrote the code to that design. Once real papers went in, I made these calls.",
           ],
         },
         {
           t: "pairs",
-          heads: ["What the AI built", "What I changed, and why"],
+          heads: ["First version from AI", "My decision, and why"],
           items: [
             ["Number answers had to match the key exactly", "Ranges and second answers count too, because the official key accepts them"],
             ["Saving a paper deleted every question and wrote them all again. One save emptied a whole paper", "A save touches only what changed, so a bad connection can't wipe a paper"],

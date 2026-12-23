@@ -356,8 +356,8 @@ export const align: CaseStudy = {
     },
     {
       id: "judgement",
-      a: "Where we",
-      b: "stepped in",
+      a: "What we",
+      b: "decided",
       blocks: [
         {
           t: "text",
@@ -365,7 +365,7 @@ export const align: CaseStudy = {
         },
         {
           t: "pairs",
-          heads: ["What the AI built", "What we changed, and why"],
+          heads: ["First version from AI", "Our decision, and why"],
           items: [
             ["Its own versions of our hand drawn objects", "Our drawings, exactly as they are in Figma. They are what people point at"],
             ["A phone frame inside the phone screen", "Full screen, like any app on the phone"],
