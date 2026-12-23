@@ -140,6 +140,7 @@ export const crinspire: CaseStudy = {
   facts: [
     ["Built", "Dec 2025 to Feb 2026"],
     ["Live", "crinspire.com"],
+    ["Used by", "35 sign ups, 133 visitors from India"],
   ],
   hero: { src: `${F}/exam.webp`, alt: "CrInspire exam screen showing a UCEED 2025 question and the question palette" },
   skin: {
@@ -234,6 +235,7 @@ export const crinspire: CaseStudy = {
             ["Multiple select, any wrong pick", "Minus 1"],
           ],
         },
+        { t: "img", src: `${F}/result.webp`, alt: "Result page with total score, section scores and topics tagged as needing improvement", caption: "The result page, shown with sample scores: which section and which topic lost the marks", size: "wide" },
       ],
     },
     {
@@ -268,8 +270,8 @@ export const crinspire: CaseStudy = {
         {
           t: "text",
           body: [
-            "Typing papers in by hand was too slow, so I added JSON import and an AI Format button that copies the exact template an AI tool should fill.",
-            "Early on, saving a second exam wiped the questions of the first. Saves now compare old and new and only delete what you removed. Leaving with unsaved edits asks first.",
+            "Typing papers in by hand was too slow. So I set one fixed template for a paper. An AI tool fills it, one import loads the whole exam, and I check it in the editor. The same template works for the next paper and the next exam.",
+            "Leaving with unsaved edits asks first.",
           ],
         },
         {
@@ -283,23 +285,60 @@ export const crinspire: CaseStudy = {
       ],
     },
     {
+      id: "paying",
+      a: "Paying",
+      b: "for more",
+      blocks: [
+        {
+          t: "text",
+          body: [
+            "Two papers are free, so a student can sit a full test before deciding. The rest open with a plan at ₹59 a month, paid through Razorpay checkout.",
+            "A payment can fail when the checkout doesn't load, when the order isn't created, or when the bank says yes and our check says no. The student gets a message in the same window for each one, and can try again from there.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "judgement",
+      a: "Where I",
+      b: "stepped in",
+      blocks: [
+        {
+          t: "text",
+          lead: true,
+          body: [
+            "I decide what the product does and how it behaves. AI writes the code. It was fast, and it was wrong in ways I only saw once real papers went in.",
+          ],
+        },
+        {
+          t: "pairs",
+          heads: ["What the AI built", "What I changed, and why"],
+          items: [
+            ["Number answers had to match the key exactly", "Ranges and second answers count too, because the official key accepts them"],
+            ["Saving a paper deleted every question and wrote them all again. One save emptied a whole paper", "A save touches only what changed, so a bad connection can't wipe a paper"],
+            ["Sections came back in a different order after a save", "Every section keeps its place, because the real paper has a fixed order"],
+          ],
+        },
+      ],
+    },
+    {
       id: "result",
-      a: "Where",
-      b: "it got to",
+      a: "Who",
+      b: "used it",
       blocks: [
         {
           t: "stats",
           items: [
-            { v: "11", l: "UCEED papers, 2015 to 2025" },
-            { v: "821", l: "questions loaded" },
-            { v: "35", l: "sign ups" },
+            { v: "133", l: "visitors from India" },
+            { v: "8", l: "minutes each, on average" },
+            { v: "35", l: "sign ups in two months" },
             { v: "20", l: "tests submitted" },
           ],
         },
         {
           t: "text",
           body: [
-            "Counts from the database on 2 February 2026, about two months in. I entered it at the MERGE-CONFLICT hackathon the day before.",
+            "Visitors and time are from Google Analytics, December 2025 to December 2026. I count India only, because most of the other traffic looks automated. My own visits are in there too. Sign ups and tests are from the database on 2 February 2026, when it held 11 papers and 821 questions.",
             "Next I would close one gap. If the internet drops, answers survive in the browser, but a failed final submit just moves on. It needs a retry and a clear offline message.",
             "The part I'm proudest of is the list of things that can go wrong in a 3 hour test, with a design answer for each.",
           ],

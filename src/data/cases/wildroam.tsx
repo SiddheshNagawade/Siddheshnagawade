@@ -124,6 +124,14 @@ const TURNS = [
     push: "A list of missions makes the world smaller. Once it's done, it's boring.",
     change: "The core: the wild has forgotten people, and every animal learns what a human is from what it sees you do. Herds pass it on to their young.",
   },
+  {
+    d: "22 Dec",
+    t: "One map, one tower",
+    img: "t-1218r",
+    shot: "The build just before this turn, 18 Dec",
+    push: "I played for 49 minutes. Every place was interesting and I still felt lost. There was nothing to head for.",
+    change: "One designed map takes the place of the endless random one. A dark tower stands on the ridge from the first second, so you always have somewhere to go.",
+  },
 ]
 
 function Turns() {
@@ -368,13 +376,13 @@ export const wildroam: CaseStudy = {
     },
     {
       id: "turns",
-      a: "Nine",
+      a: "Ten",
       b: "turns",
       blocks: [
         {
           t: "text",
           body: [
-            "The game has changed direction many times. I keep a written chapter for every turn, 117 so far: what we had, what bothered me, what changed. These nine shaped it most.",
+            "The game has changed direction many times. I keep a written chapter for every turn, 118 so far: what we had, what bothered me, what changed. These ten shaped it most.",
             "Each picture is a real screenshot from that week, so you can watch it grow from a flat toy into a place.",
           ],
         },
@@ -405,7 +413,7 @@ export const wildroam: CaseStudy = {
         {
           t: "text",
           body: [
-            "Mountains made from noise looked fake, all the same steepness and too sharp. Real Earth has already been carved by rain, ice and rivers, and the height data is free. So each world borrows the carving of real ranges, turned and mixed by the seed, so no two worlds share a mountain.",
+            "Mountains made from noise looked fake, all the same steepness and too sharp. Real Earth has already been carved by rain, ice and rivers, and the height data is free. So the mountains in the game borrow their carving from real ranges.",
             "Then the Jeep couldn't drive up them. Measured, our ranges were twice as steep as real ones, so I had them made gentler until they matched real mountains.",
           ],
         },
@@ -469,6 +477,28 @@ export const wildroam: CaseStudy = {
       ],
     },
     {
+      id: "judgement",
+      a: "Where I",
+      b: "stepped in",
+      blocks: [
+        {
+          t: "text",
+          body: [
+            "I direct the game and AI writes the code. It builds fast, so most of my work is playing the result and saying what is wrong with it.",
+          ],
+        },
+        {
+          t: "pairs",
+          heads: ["What the AI built", "What I changed, and why"],
+          items: [
+            ["A workbench full of blocky parts, floating hands and a grid", "Thin neon lines and one item at a time, because everything on it was fighting for attention"],
+            ["Special animals that glow three times brighter at night", "You find them by signs and tracks at any hour, because the glow would make people hunt only at night"],
+            ["Animal and world sounds made by code", "Real recordings with silence between them, because the wild itself should be the main sound"],
+          ],
+        },
+      ],
+    },
+    {
       id: "next",
       a: "What",
       b: "comes next",
@@ -476,7 +506,7 @@ export const wildroam: CaseStudy = {
         {
           t: "text",
           body: [
-            "The world, the animals, the Jeep and the opening work today. The memory of people is the part still being built.",
+            "The world, the animals, the Jeep and the opening work today. The memory of people, the single map and its tower are being built now.",
             "**Prove the core before adding more.** The first test is one region and one hour of play, run three ways: gentle, careless and violent. If the wild doesn't treat you differently by the end, the core isn't working yet, and no new content gets built until it does.",
           ],
         },

@@ -83,6 +83,8 @@ export const align: CaseStudy = {
     ["Course", "DEC 301, User Interaction Project"],
     ["Guides", "Sonal Atreya & Ranjit Konkar"],
     ["Research", "36 interviews in 12 Bhawans"],
+    ["Built", "3 working apps from 83 Figma screens"],
+    ["Live", "student-hm.vercel.app, technician-hm.vercel.app, supervisor-hm.vercel.app"],
   ],
   hero: { src: s("01"), alt: "Align" },
   heroNode: <AlignHero />,
@@ -319,6 +321,61 @@ export const align: CaseStudy = {
       ],
     },
     {
+      id: "linked",
+      a: "Linked",
+      b: "up",
+      blocks: [
+        {
+          t: "text",
+          lead: true,
+          body: ["Testing a visit used to need one of us pretending to be the technician. So we linked the three apps."],
+        },
+        {
+          t: "steps",
+          items: [
+            { k: "A student reports", d: "The photo, the note and the free hours land on the supervisor's desk." },
+            { k: "The supervisor accepts", d: "It becomes the technician's next job, with everything the student wrote." },
+            { k: "The technician moves", d: "Each step shows up on the student's screen while it is open." },
+          ],
+        },
+        {
+          t: "row",
+          items: [
+            { src: lv("student-sent"), alt: "Student app: the report has been sent", caption: "Student: sent" },
+            { src: lv("technician-jobs"), alt: "Technician app: today's jobs in Hindi", caption: "Technician: today's jobs" },
+            { src: lv("student-near"), alt: "Student app: Ravi is nearby", caption: "Student: Ravi is nearby" },
+          ],
+        },
+        {
+          t: "text",
+          body: [
+            "All three apps share one set of buttons, icons, sounds and page moves. A fix made once goes to all three, so a fourth app for another role would start with most of its parts ready.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "judgement",
+      a: "Where we",
+      b: "stepped in",
+      blocks: [
+        {
+          t: "text",
+          body: ["We designed every screen in Figma and AI wrote the code from it. The first build came back quickly and didn't look like our design, so we sent it back with a list of every screen and drawing to check against."],
+        },
+        {
+          t: "pairs",
+          heads: ["What the AI built", "What we changed, and why"],
+          items: [
+            ["Its own versions of our hand drawn objects", "Our drawings, exactly as they are in Figma. They are what people point at"],
+            ["A phone frame inside the phone screen", "Full screen, like any app on the phone"],
+            ["Extra blob characters around the screens", "Taken out. Bob is the only one who talks"],
+            ["Pages that scrolled and bounced like a website", "The screen stays still, and the buttons stay within reach"],
+          ],
+        },
+      ],
+    },
+    {
       id: "wrong",
       a: "When it",
       b: "goes wrong",
@@ -355,7 +412,7 @@ export const align: CaseStudy = {
         {
           t: "text",
           body: [
-            "It's still a prototype. Alerts, location and the institute's records aren't connected, and the forecast uses rough numbers from supervisors. The next step would be a semester long trial in one Bhawan, counting second trips, waiting time and reopened jobs.",
+            "The apps work end to end on sample data. Alerts, location and the institute's records aren't connected yet, and the forecast uses rough numbers from supervisors. The next step would be a semester long trial in one Bhawan, counting second trips, waiting time and reopened jobs.",
             "The most useful work happened before any screen. The comic and the Hindi interviews turned “a better complaint form” into “a better plan for a visit”.",
           ],
         },

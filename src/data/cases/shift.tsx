@@ -300,7 +300,7 @@ export const shift: CaseStudy = {
           lead: true,
           body: [
             "Racks bolt on with tools and stay on, so riders pick between a clean bike and a useful one. On bike forums people ask for quick release racks and ones that “don't look nerdy”.",
-            "SHIFT folds under the seat, opens without tools, and is built to carry a person.",
+            "SHIFT folds under the seat, opens without tools, and is designed to carry a person.",
           ],
         },
         { t: "custom", node: <OpenHidden /> },

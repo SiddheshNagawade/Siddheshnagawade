@@ -274,11 +274,12 @@ function Parts() {
 export const sabjiMandi: CaseStudy = {
   slug: "sabji-mandi",
   intro:
-    "Vegetable sellers in Roorkee build their stall from loose crates every morning and pull it apart every night. We spent time in both town mandis, used a crowd simulator to see where the market jams, and designed a stall that slides open from one box.",
+    "Vegetable sellers in Roorkee build their stall from loose crates every morning and pull it apart every night. We spent time in both town mandis, built a crowd simulator to see where the market jams, and designed a stall that slides open from one box.",
   facts: [
     ["Course", "DEC-399 Community Outreach"],
     ["Brief", "CORE-MKT-029, walkable sabji mandis"],
     ["Team", "Two students"],
+    ["Live", "sabji-mandi-pi.vercel.app"],
   ],
   hero: { src: `${F}/cover.webp`, alt: "The vegetable stall packed and open" },
   heroNode: <Hero />,
@@ -343,7 +344,7 @@ export const sabjiMandi: CaseStudy = {
         {
           t: "text",
           body: [
-            "Photos showed us the jams. They couldn't show why a lane locks or which change would help. So we used a small crowd simulator in the browser.",
+            "Photos showed us the jams. They couldn't show why a lane locks or which change would help. So we built a crowd simulator that runs in the browser.",
             "You trace the market on a 1 m grid, place stalls and gates, and run shoppers and carts through it. Our trace of the old mandi is 84 by 56 m with 128 stalls.",
           ],
         },
@@ -366,6 +367,19 @@ export const sabjiMandi: CaseStudy = {
           t: "note",
           text: "Every value in these runs was still a guess, 66 of 66. The tool says so on every screen. It compares layouts. It doesn't predict real numbers.",
         },
+        {
+          t: "text",
+          body: ["We made it for more than this one market. Anyone can trace their own mandi and test a change before moving a single stall. AI wrote the code. Marking every number as measured, assumed or from a paper was our rule, so a good looking heat map can't pass for proof."],
+        },
+        {
+          t: "steps",
+          items: [
+            { k: "Trace", d: "Draw any market over a site sketch, with stalls you can move, turn and resize." },
+            { k: "Compare", d: "Run two layouts side by side and watch where each one jams." },
+            { k: "Share", d: "Send a read only link or a one page report." },
+          ],
+        },
+        { t: "links", items: [{ label: "Try the simulator", href: "https://sabji-mandi-pi.vercel.app", note: "Live in the browser" }] },
       ],
     },
     {

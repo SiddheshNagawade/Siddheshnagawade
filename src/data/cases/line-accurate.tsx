@@ -311,6 +311,46 @@ export const lineAccurate: CaseStudy = {
       ],
     },
     {
+      id: "grew",
+      a: "Four",
+      b: "versions",
+      blocks: [
+        {
+          t: "steps",
+          items: [
+            { k: "August 2025", d: "Two buttons, line and circle, on a plain grid. The first try at the idea." },
+            { k: "October 2025", d: "A4 sheets, real millimetres, six tools, layers and pages." },
+            { k: "March 2026", d: "Online for anyone, with a landing page, a login and a dashboard for projects." },
+            { k: "April 2026", d: "Reworked for iPad and phone. A decorative dot grid on the landing page went, because it slowed the page down." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "judgement",
+      a: "Where I",
+      b: "stepped in",
+      blocks: [
+        {
+          t: "text",
+          lead: true,
+          body: [
+            "I decide how the board should feel and AI writes the code. What it gave me first worked like any drawing app, so I kept using it and sent back whatever didn't feel like a drawing board.",
+          ],
+        },
+        {
+          t: "pairs",
+          heads: ["What the AI built", "What I changed, and why"],
+          items: [
+            ["Grid squares that didn't match real lengths", "Small square 1 mm, big square 10 mm, like graph paper"],
+            ["Lines that started away from the cursor", "Every tool draws exactly at its tip, and the cursor changes with the tool"],
+            ["Deleting any page removed the last one", "It removes the page you picked, and thumbnails show which one that is"],
+            ["A setting for the sheet's background colour", "Removed. A drawing sheet has no use for it"],
+          ],
+        },
+      ],
+    },
+    {
       id: "next",
       a: "What I'd",
       b: "fix next",

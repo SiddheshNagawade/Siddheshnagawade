@@ -521,6 +521,21 @@ export const vaultRun: CaseStudy = {
       ],
     },
     {
+      id: "next",
+      a: "What we'd",
+      b: "test next",
+      blocks: [
+        {
+          t: "list",
+          items: [
+            "**The memory part, with kids aged 7 and up.** Do they plan a route while the door is open, or guess once it shuts?",
+            "**The three speeds on the real toy.** Time the door at each bob position and compare it with 30, 60 and 90 seconds.",
+            "**Setting up a round.** See if a child can lift the door and start again without help.",
+          ],
+        },
+      ],
+    },
+    {
       id: "poster",
       a: "Wind it up.",
       b: "Remember. Run.",

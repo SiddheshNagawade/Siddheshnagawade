@@ -322,9 +322,11 @@ export default function CaseStudy() {
                 <dt className="label text-muted">{kk}</dt>
                 <dd className="mt-1 text-[16px] font-[550] tracking-[-0.01em]">
                   {kk === "Live" ? (
-                    <a href={`https://${v}`} target="_blank" rel="noopener" className="underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink">
-                      {v} ↗
-                    </a>
+                    v.split(", ").map((u) => (
+                      <a key={u} href={`https://${u}`} target="_blank" rel="noopener" className="block w-fit underline decoration-ink/30 underline-offset-4 transition-colors hover:decoration-ink">
+                        {u} ↗
+                      </a>
+                    ))
                   ) : (
                     v
                   )}
