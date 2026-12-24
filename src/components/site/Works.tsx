@@ -4,9 +4,10 @@ import { ProjectVisual } from "./ProjectVisual"
 import { RollText } from "./bits"
 import { PageLink } from "./PageLink"
 import { FEATURED, type Project } from "@/data/projects"
-import { getLenis, reducedMotion, scrollToY } from "@/lib/motion"
+import { getLenis, reducedMotion, scrollToY, useSoft } from "@/lib/motion"
 import { READ, Track, addTimed, lineWidth, loop, type Pt } from "@/lib/thread"
 import { GRAIN } from "@/lib/grain"
+import { prefetchRoute } from "@/lib/routes"
 import { cn } from "@/lib/utils"
 
 /**
@@ -24,7 +25,7 @@ const INTRO = 1
 const OUTRO = 0.55
 const TOTAL = INTRO + N + OUTRO
 /** Scrolling per project-length, in screen heights. */
-const UNIT = 0.78
+const UNIT = 1
 const centre = (i: number) => INTRO + i + 0.5
 
 const WIDTH: Record<string, string> = {
@@ -101,7 +102,7 @@ function buildLine({ vw, vh, top, inX }: Geo) {
 
 function Card({ p, i, prog, phone }: { p: Project; i: number; prog: MotionValue<number>; phone: boolean }) {
   const c = centre(i)
-  const at = [c - 1.15, c - 0.75, c - 0.25, c + 0.25, c + 0.7, c + 1.5]
+  const at = [c - 1.15, c - 0.78, c - 0.18, c + 0.18, c + 0.78, c + 1.5]
   const x = useTransform(prog, at, phone ? ["74vw", "60vw", "0vw", "0vw", "-52vw", "-56vw"] : ["62vw", "44vw", "0vw", "0vw", "-37vw", "-40vw"])
   const scale = useTransform(prog, at, [0.46, 0.46, 1, 1, 0.4, 0.38])
   const rotate = useTransform(prog, at, [10, 8, 0, 0, -6, -8])
@@ -214,6 +215,8 @@ export function Works() {
 
   const { scrollY } = useScroll()
   const prog = useMotionValue(-1)
+  // the projects follow the scroll with a little weight, so they never jerk
+  const soft = useSoft(prog, 0.0005)
   const drawn = useMotionValue(0)
   // a path of length 0 still shows its round end as a dot: hide it until it starts
   const shown = useTransform(drawn, (v) => (v > 0.0005 ? 1 : 0))
@@ -317,6 +320,11 @@ export function Works() {
     }
   }, [g])
 
+  // have the project in front ready before anyone clicks it
+  useEffect(() => {
+    if (active >= 0) prefetchRoute(`/work/${FEATURED[active].slug}`)
+  }, [active])
+
   // the two words part, and fade into the background
   const leftX = useTransform(prog, [0, 0.9], ["0vw", "-24vw"])
   const rightX = useTransform(prog, [0, 0.9], ["0vw", "27vw"])
@@ -350,13 +358,13 @@ export function Works() {
 
         <div className="absolute inset-0 z-10">
           {FEATURED.map((p, i) => (
-            <Card key={p.slug} p={p} i={i} prog={prog} phone={phone} />
+            <Card key={p.slug} p={p} i={i} prog={soft} phone={phone} />
           ))}
         </div>
 
         <div className="pointer-events-none absolute inset-0 z-10">
           {FEATURED.map((p, i) => (
-            <Caption key={p.slug} p={p} i={i} prog={prog} />
+            <Caption key={p.slug} p={p} i={i} prog={soft} />
           ))}
         </div>
 

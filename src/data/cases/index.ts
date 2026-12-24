@@ -1,3 +1,4 @@
+import { retry } from "@/lib/ready"
 import type { CaseStudy } from "./types"
 
 /** Each case lives in its own chunk and is fetched only when its page opens. */
@@ -21,13 +22,20 @@ const LOAD: Record<string, () => Promise<CaseStudy>> = {
 const cache = new Map<string, Promise<CaseStudy | undefined>>()
 const none = Promise.resolve(undefined)
 
+const failed = new Set<string>()
+/** Forget a fetch that failed, so opening the page again tries again. */
+export const forgetFailed = (slug: string) => {
+  if (failed.delete(slug)) cache.delete(slug)
+}
+
 /** A stable promise per slug, for React's use(). */
 export const loadCase = (slug?: string): Promise<CaseStudy | undefined> => {
   if (!slug || !LOAD[slug]) return none
   let p = cache.get(slug)
   if (!p) {
-    p = LOAD[slug]()
+    p = retry(LOAD[slug])
     cache.set(slug, p)
+    p.catch(() => failed.add(slug))
   }
   return p
 }

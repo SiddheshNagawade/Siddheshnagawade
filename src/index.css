@@ -115,6 +115,44 @@
   -webkit-text-fill-color: transparent;
 }
 
+/* ---- waiting: things that keep moving while a page loads ----------------
+   Only transform and opacity, so they never stop, even when the page is busy. */
+.wave {
+  animation: wave 0.9s linear infinite;
+}
+@keyframes wave {
+  to {
+    transform: translate3d(-60px, 0, 0);
+  }
+}
+.bob {
+  display: inline-block;
+  animation: bob 1.8s ease-in-out infinite;
+}
+@keyframes bob {
+  50% {
+    transform: translate3d(0, -0.055em, 0);
+  }
+}
+.drift {
+  inset: 0 -360px -360px 0;
+  animation: drift 16s linear infinite;
+}
+@keyframes drift {
+  to {
+    transform: translate3d(-360px, -360px, 0);
+  }
+}
+/* only shows if the wait is long enough to notice */
+.late {
+  animation: late 0.4s 1.2s both;
+}
+@keyframes late {
+  from {
+    opacity: 0;
+  }
+}
+
 /* ---- rolling letters on hover ------------------------------------------- */
 .roll {
   display: inline-flex;

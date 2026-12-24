@@ -1,5 +1,6 @@
 import type { AnchorHTMLAttributes, MouseEvent } from "react"
 import { useGo } from "./Transition"
+import { prefetchRoute } from "@/lib/routes"
 
 /**
  * A real link to another page of the site. A plain click plays the page
@@ -14,5 +15,7 @@ export function PageLink({ to, label, onClick, ...rest }: { to: string; label?: 
     e.preventDefault()
     go(to, label)
   }
-  return <a href={to} onClick={click} {...rest} />
+  // start fetching the page as soon as someone looks like opening it
+  const ahead = () => prefetchRoute(to)
+  return <a href={to} onClick={click} onPointerEnter={ahead} onFocus={ahead} {...rest} />
 }

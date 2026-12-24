@@ -1,8 +1,9 @@
-import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform, type TargetAndTransition, type Transition } from "framer-motion"
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform, useVelocity, type TargetAndTransition, type Transition } from "framer-motion"
+import SHAPE_LIST from "@/data/shapes.json"
 import { useLazyVideo } from "@/lib/video"
 import { Fragment, createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react"
 import type { Block, Img, Size } from "@/data/cases/types"
-import { EXPO, useMedia } from "@/lib/motion"
+import { EXPO, reducedMotion, useMedia, useSoft } from "@/lib/motion"
 import { lockScroll } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
@@ -203,6 +204,11 @@ function Row({ b }: { b: Extract<Block, { t: "row" }> }) {
   )
 }
 
+/** Scrolling needed per pixel the row slides: above 1, it moves slower than you scroll. */
+const PACE = 1.6
+/** Mostly steady, with a soft start and stop. */
+const gently = (t: number) => 0.5 * t + 0.5 * t * t * (3 - 2 * t)
+
 /**
  * A row too long for the screen. On a computer it pins in place and slides
  * sideways as you keep scrolling down, then lets the page carry on; on a
@@ -232,7 +238,28 @@ function HTrack({ children, caption }: { children: ReactNode; caption?: string }
     }
   }, [wide])
   const { scrollYProgress } = useScroll({ target: outer, offset: ["start start", "end end"] })
-  const x = useTransform(scrollYProgress, [0.04, 0.96], [0, -geo.over])
+  // slower than the scroll, easing in and out, with a little weight behind it
+  const soft = useSoft(scrollYProgress, 0.00005)
+  const x = useTransform(soft, [0.03, 0.97], [0, -geo.over], { ease: gently })
+  // at speed the row steps back a touch, and settles as it slows
+  const speed = useVelocity(x)
+  const back = useTransform(speed, (v) => (reducedMotion() ? 1 : 1 - Math.min(0.03, Math.abs(v) / 40000)))
+  const scale = useSoft(back, 0.0002)
+  // fetch the whole row as it comes near, so nothing arrives mid-slide
+  useEffect(() => {
+    const el = outer.current
+    if (!el) return
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return
+        el.querySelectorAll("img").forEach((im) => (im.loading = "eager"))
+        io.disconnect()
+      },
+      { rootMargin: "120% 0px" },
+    )
+    io.observe(el)
+    return () => io.disconnect()
+  }, [wide])
 
   if (!wide)
     return (
@@ -244,16 +271,21 @@ function HTrack({ children, caption }: { children: ReactNode; caption?: string }
       </figure>
     )
   return (
-    <div ref={outer} className="relative" style={{ height: geo.over ? `calc(100svh + ${geo.over}px)` : undefined }}>
+    <div ref={outer} className="relative" style={{ height: geo.over ? `calc(100svh + ${Math.round(geo.over * PACE)}px)` : undefined }}>
       <div className={cn(geo.over ? "sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden" : "")} style={geo.over ? { marginLeft: -geo.left, width: "100vw" } : undefined}>
-        <motion.div ref={track} className="flex w-max items-end gap-6" style={{ x, paddingLeft: geo.over ? geo.left : 0, paddingRight: geo.over ? geo.left : 0 }}>
-          {children}
+        <motion.div style={{ scale }}>
+          <motion.div ref={track} className="flex w-max items-end gap-6 will-change-transform" style={{ x, paddingLeft: geo.over ? geo.left : 0, paddingRight: geo.over ? geo.left : 0 }}>
+            {children}
+          </motion.div>
         </motion.div>
         <Caption text={caption} className="mt-2" />
       </div>
     </div>
   )
 }
+
+/** Every picture's width ÷ height, measured by scripts/shapes.mjs. */
+const SHAPES = SHAPE_LIST as Record<string, number>
 
 function Strip({ b }: { b: Extract<Block, { t: "strip" }> }) {
   const zoom = useContext(ZoomCtx)
@@ -265,7 +297,10 @@ function Strip({ b }: { b: Extract<Block, { t: "strip" }> }) {
             src={img.src}
             alt={img.alt}
             loading="lazy"
-            className={cn("block w-auto rounded-[var(--case-radius,1rem)] object-cover shadow-[0_24px_60px_-30px_rgba(0,0,0,.45)]", b.tall ? "h-[56vh] max-md:h-[52vh]" : "h-[30vh] md:h-[58vh]")}
+            decoding="async"
+            // its room is kept before it arrives, so the row never changes length
+            style={{ aspectRatio: SHAPES[img.src] }}
+            className={cn("block w-auto max-w-none rounded-[var(--case-radius,1rem)] object-cover shadow-[0_24px_60px_-30px_rgba(0,0,0,.45)]", b.tall ? "h-[56vh] max-md:h-[52vh]" : "h-[30vh] md:h-[58vh]")}
           />
           {img.caption ? <p className="label mt-3 text-ink/55">{img.caption}</p> : null}
         </button>

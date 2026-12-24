@@ -1,5 +1,6 @@
 import Lenis from "lenis"
-import { createContext, useContext, useEffect } from "react"
+import { useMotionValue, type MotionValue } from "framer-motion"
+import { createContext, useContext, useEffect, useRef } from "react"
 
 /* ---- smooth scrolling ---------------------------------------------------- */
 
@@ -62,6 +63,53 @@ export const useIntroDone = () => useContext(IntroContext)
 
 export const EXPO = [0.16, 1, 0.3, 1] as const
 export const INOUT = [0.76, 0, 0.24, 1] as const
+
+/* ---- soft following ------------------------------------------------------- */
+
+/** How far behind things trail, in ms. */
+const TRAIL = 55
+
+/**
+ * Follows another value with a little weight: soft to start, soft to stop, no
+ * bounce. For things that move sideways while the page scrolls down.
+ * `done` is how close counts as arrived.
+ */
+export function useSoft(source: MotionValue<number>, done: number) {
+  const out = useMotionValue(source.get())
+  const run = useRef({ raf: 0, t: 0, mid: source.get() })
+  useEffect(() => {
+    const r = run.current
+    const step = (t: number) => {
+      const k = 1 - Math.exp(-Math.min(64, Math.max(0, t - r.t)) / TRAIL)
+      r.t = t
+      const to = source.get()
+      r.mid += (to - r.mid) * k
+      const now = out.get() + (r.mid - out.get()) * k
+      if (Math.abs(to - now) < done && Math.abs(to - r.mid) < done) {
+        r.mid = to
+        r.raf = 0
+        out.set(to)
+        return
+      }
+      out.set(now)
+      r.raf = requestAnimationFrame(step)
+    }
+    const wake = () => {
+      if (reducedMotion()) return out.set(source.get())
+      if (r.raf) return
+      r.t = performance.now()
+      r.raf = requestAnimationFrame(step)
+    }
+    wake()
+    const off = source.on("change", wake)
+    return () => {
+      off()
+      cancelAnimationFrame(r.raf)
+      r.raf = 0
+    }
+  }, [source, out, done])
+  return out
+}
 
 /* ---- a media query hook ---------------------------------------------------- */
 

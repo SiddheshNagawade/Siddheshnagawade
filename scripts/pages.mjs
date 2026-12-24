@@ -89,7 +89,7 @@ function wordsOnly(page) {
 
 // what a visitor sees until the live page starts: the loading screen's own dark
 // sheet. It steps aside if scripts are off, or if they never arrive.
-const STILL = `<style>#still{padding:24px;max-width:760px;font-family:sans-serif;line-height:1.5}#still img{display:none}#sheet{position:fixed;inset:0;z-index:150;background:#0f0f0e;animation:sheet 0s 12s forwards}@keyframes sheet{to{visibility:hidden}}</style><noscript><style>#sheet{display:none}#still img{display:block;max-width:100%;height:auto}#still a{text-decoration:underline}</style></noscript><div id="sheet"></div>`
+const STILL = `<style>#still{padding:24px;max-width:760px;font-family:sans-serif;line-height:1.5}#still img{display:none}#sheet{position:fixed;inset:0;z-index:150;background:#0f0f0e;animation:sheet 0s 12s forwards}@keyframes sheet{to{visibility:hidden}}#sheet span{position:absolute;left:50%;top:50%;width:120px;height:24px;margin:-12px -60px;overflow:hidden;color:#c6f432;animation:late .4s .5s both}#sheet svg{display:block;width:180px;height:24px;animation:wave .9s linear infinite}@keyframes wave{to{transform:translate3d(-60px,0,0)}}@keyframes late{from{opacity:0}}</style><noscript><style>#sheet{display:none}#still img{display:block;max-width:100%;height:auto}#still a{text-decoration:underline}</style></noscript><div id="sheet"><span><svg viewBox="0 0 180 24" fill="none"><path d="M-15 12q15-16 30 0t30 0 30 0 30 0 30 0 30 0 30 0" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></span></div>`
 
 const vite = await createServer({ server: { middlewareMode: true, hmr: false, ws: false, watch: null }, appType: "custom", logLevel: "error" })
 const { renderPage } = await vite.ssrLoadModule("/src/static.tsx")

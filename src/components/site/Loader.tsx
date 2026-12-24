@@ -1,6 +1,8 @@
 import { animate, motion, useMotionValue } from "framer-motion"
 import { useEffect, useState } from "react"
 import { EXPO, INOUT, lockScroll, reducedMotion } from "@/lib/motion"
+import { nearPictures } from "@/lib/ready"
+import { Wave } from "./Wave"
 import { SIG, SIG_D } from "@/lib/thread"
 import { GRAIN } from "@/lib/grain"
 
@@ -24,11 +26,7 @@ function useFirstScreenReady(maxWait: number) {
     const t0 = performance.now()
     const tick = () => {
       if (!alive) return
-      const near = [...document.querySelectorAll<HTMLImageElement>("main img")].filter((im) => {
-        const r = im.getBoundingClientRect()
-        return r.top < window.innerHeight * 2.2 && r.width > 0
-      })
-      near.forEach((im) => (im.loading = "eager"))
+      const near = nearPictures(2.2)
       const done = near.filter((im) => im.complete).length
       const fonts = document.fonts.status === "loaded" ? 1 : 0
       const f = near.length ? (done / near.length) * 0.85 + fonts * 0.15 : fonts
@@ -82,6 +80,11 @@ export function Loader({ onDone }: { onDone: () => void }) {
     return () => a.stop()
   }, [clock, ready, ink])
   const signed = clock >= 1 && ready >= 1
+  const [slow, setSlow] = useState(false)
+  useEffect(() => {
+    const t = window.setTimeout(() => setSlow(true), sign * 1000 + 500)
+    return () => window.clearTimeout(t)
+  }, [sign])
   useEffect(() => {
     if (!signed) return
     // let the pen finish its last stroke and the dot land, then go
@@ -147,6 +150,16 @@ export function Loader({ onDone }: { onDone: () => void }) {
         }}
       >
         <span className="sr-only">Loading Siddhesh Nagawade's portfolio</span>
+      </motion.div>
+      {/* on a slow connection the pen has to wait, so something else keeps moving */}
+      <motion.div
+        className="pointer-events-none fixed left-1/2 z-[151] -translate-x-1/2 text-accent"
+        style={{ top: geo.y + h * geo.k + 28 }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: slow && !signed ? 1 : 0 }}
+        transition={{ duration: 0.4 }}
+      >
+        <Wave />
       </motion.div>
       {layer(false)}
       {layer(true)}
