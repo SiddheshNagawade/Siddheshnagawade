@@ -400,7 +400,7 @@ export function Records() {
             <p className="label mt-3 opacity-60">Used by: {cur.who}</p>
           </motion.div>
         </AnimatePresence>
-        <p className="mt-6 text-[15px] leading-relaxed opacity-80">A problem a student reports is the same row the technician closes and the supervisor checks. Tap a record to see who reads it.</p>
+        <p className="mt-6 text-[15px] leading-relaxed opacity-80">A problem a student reports is the same row the technician closes and the supervisor checks.</p>
       </div>
     </div>
   )

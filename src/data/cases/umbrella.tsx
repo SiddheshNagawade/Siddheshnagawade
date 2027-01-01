@@ -460,7 +460,7 @@ export const umbrella: CaseStudy = {
       a: "Why,",
       b: "why, why",
       blocks: [
-        { t: "text", body: ["We took each complaint and kept asking why until the answer was about how umbrellas are made. Pick one and dig."] },
+        { t: "text", body: ["We took each complaint and kept asking why until the answer was about how umbrellas are made."] },
         { t: "custom", node: (
             <Panel>
               <Whys />

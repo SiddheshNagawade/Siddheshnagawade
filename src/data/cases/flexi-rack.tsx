@@ -431,7 +431,7 @@ export const flexiRack: CaseStudy = {
         {
           t: "text",
           lead: true,
-          body: ["This is the rack most Indian kitchens have. Point at the numbers to see where it fails."],
+          body: ["This is the rack most Indian kitchens have."],
         },
         { t: "custom", node: <Faults />, bleed: true },
         {
@@ -448,7 +448,7 @@ export const flexiRack: CaseStudy = {
       a: "Shaped by",
       b: "the plates",
       blocks: [
-        { t: "text", body: ["Each part of the rack answers to something it has to hold or somewhere it has to fit. Point at a mark to see the reason."] },
+        { t: "text", body: ["Each part of the rack answers to something it has to hold or somewhere it has to fit."] },
         { t: "custom", node: <Reasons />, bleed: true },
       ],
     },
@@ -498,7 +498,7 @@ export const flexiRack: CaseStudy = {
       a: "Use",
       b: "it",
       blocks: [
-        { t: "text", body: ["This is the real rack on a wall. Scroll to open it, fill it, load it and fold it away."] },
+        { t: "text", body: ["This is the real rack on a wall."] },
         { t: "custom", node: <Demo />, bleed: true },
       ],
     },

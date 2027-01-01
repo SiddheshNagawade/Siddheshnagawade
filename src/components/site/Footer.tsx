@@ -137,12 +137,6 @@ function Playground() {
 
   return (
     <section aria-label="A small game: knock down my social links with a slingshot" className="relative z-10 mt-[5vh] md:mt-[3vh]">
-      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 pb-4 md:px-[3vw]">
-        <p className="label text-paper/55">
-          Knock my socials down <span className="text-paper/35">or just <span className="[@media(pointer:coarse)]:hidden">click</span><span data-skip="" className="hidden [@media(pointer:coarse)]:inline">tap</span> them</span>
-        </p>
-      </div>
-
       <div ref={root} className="af relative h-[300px] w-full overflow-hidden border-y border-paper/10 bg-night md:h-[320px]">
         <canvas data-af="canvas" data-native-cursor="" aria-label="Slingshot game: pull the stone back and let go to knock down my social links" />
         <div data-af="toast" data-skip="" className="af-toast" role="status" aria-live="polite">

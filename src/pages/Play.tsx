@@ -170,7 +170,7 @@ function InkCompare({ line, colour, alt }: { line: string; colour: string; alt: 
         <motion.img src={colour} alt={`${alt}, coloured`} className="absolute inset-0 h-full w-full object-cover" style={{ clipPath: clip }} draggable={false} />
         <motion.span className="absolute inset-y-0 w-px bg-black/60" style={{ left }} />
         <motion.span className="label absolute top-3 -translate-x-1/2 rounded-full bg-black px-2 py-0.5 text-white" style={{ left }}>
-          drag
+          ⟷
         </motion.span>
       </div>
     </div>
@@ -191,7 +191,7 @@ function Strip({ src, alt }: { src: string; alt: string }) {
         className="absolute left-0 top-[8%] h-[84%] w-auto max-w-none select-none"
         draggable={false}
       />
-      <span className="label pointer-events-none absolute bottom-3 right-3 rounded-full bg-ink px-2.5 py-1 text-paper">drag sideways</span>
+      <span className="label pointer-events-none absolute bottom-3 right-3 rounded-full bg-ink px-2.5 py-1 text-paper">⟷</span>
     </div>
   )
 }
@@ -251,7 +251,7 @@ const PIECES: Piece[] = [
     kind: "posters",
     title: "Five posters, one city",
     tag: "A0 posters · for Nuskha",
-    short: "Each poster carries one line of the film. Click one to bring it forward.",
+    short: "Each poster carries one line of the film.",
     more: ["Rain, a father and son, the perfume streets, a city in a bottle and the story trail: the film in five frames."],
     thumb: `${P}/nuskha/poster-1-baarish.webp`,
     stage: () => <PosterFan items={POSTERS} />,
@@ -279,7 +279,7 @@ const PIECES: Piece[] = [
     kind: "drawing",
     title: "Nuskha, mapped on one board",
     tag: "Story board · for Nuskha",
-    short: "The whole film laid out act by act, with notes and references, before the animation began. Drag it sideways to walk through.",
+    short: "The whole film laid out act by act, with notes and references, before the animation began.",
     more: ["Characters on the left, then each act with its scenes, notes and colour chips."],
     thumb: `${P}/nuskha/creative-dump-storyboard-overview.webp`,
     stage: () => <Strip src={`${P}/nuskha/creative-dump-storyboard-overview.webp`} alt="The Nuskha storyboard" />,
@@ -289,7 +289,7 @@ const PIECES: Piece[] = [
     kind: "drawing",
     title: "The gate, inked",
     tag: "Drawing · for Darbaar",
-    short: "The campus gate redrawn as a busy old town street, then coloured. Drag across to see both.",
+    short: "The campus gate redrawn as a busy old town street, then coloured.",
     more: ["A background from Darbaar. The line drawing came first, the colour went on top."],
     thumb: `${P}/mgcl/photos/mgcl-darbaar-p28-25.webp`,
     stage: () => <InkCompare line={`${P}/mgcl/photos/mgcl-darbaar-p19-15.webp`} colour={`${P}/mgcl/photos/mgcl-darbaar-p28-25.webp`} alt="The IIT Roorkee gate as an old town street" />,

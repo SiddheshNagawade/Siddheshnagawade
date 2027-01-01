@@ -171,17 +171,21 @@ function Knock() {
     <div className="grid w-full items-center gap-6 md:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] md:gap-10">
       <div className="relative mx-auto w-full max-w-[min(100%,66vh)]">
         <img loading="lazy" decoding="async" src={cut("p04-09")} alt="The paper cradle from above" className="block w-full" />
-        <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full touch-none" onPointerMove={move} onPointerDown={move}>
+        <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full cursor-crosshair touch-none" onPointerMove={move} onPointerDown={move}>
           {[0, 1, 2, 3, 4, 5].map((k) => (
             <path key={k} d={wedge(k)} fill={near.includes(k) ? WINE : "transparent"} fillOpacity={0.32} stroke="#fff" strokeOpacity={0.5} strokeWidth={3} strokeDasharray="10 10" style={{ transition: "fill .2s" }} />
           ))}
           <line x1={from[0]} y1={from[1]} x2={to[0]} y2={to[1]} stroke={GOLD} strokeWidth={16} strokeLinecap="round" />
+          {/* a soft pulse says it can be moved, so no words have to */}
+          <circle cx={from[0]} cy={from[1]} r={26} fill={GOLD}>
+            <animate attributeName="r" values="26;64" dur="1.6s" repeatCount="indefinite" />
+            <animate attributeName="opacity" values="0.5;0" dur="1.6s" repeatCount="indefinite" />
+          </circle>
           <circle cx={from[0]} cy={from[1]} r={26} fill={GOLD} />
         </svg>
       </div>
       <div>
-        <p className="text-[15px] opacity-70">Point at or tap the edge of the cradle to knock it from that side.</p>
-        <p className="mt-4 leading-none" style={{ fontFamily: SERIF, color: INKW }}>
+        <p className="leading-none" style={{ fontFamily: SERIF, color: INKW }}>
           <span className="text-[64px] md:text-[84px]">{shared}</span>
           <span className="ml-3 text-[22px]">petals take the knock</span>
         </p>
@@ -449,7 +453,7 @@ export const kireedam: CaseStudy = {
       a: "Flat",
       b: "to cradle",
       blocks: [
-        { t: "text", body: ["The cushion starts flat. Scroll to fold it."] },
+        { t: "text", body: ["The cushion starts flat."] },
         { t: "custom", node: <Unfold />, bleed: true },
       ],
     },
@@ -481,7 +485,7 @@ export const kireedam: CaseStudy = {
           ],
         },
         { t: "custom", node: <img loading="lazy" decoding="async" src={cut("logo")} alt="Kireedam logo" className="mx-auto block w-[70%] max-w-[360px] rounded-[6px] p-10" style={{ background: WINE }} /> },
-        { t: "text", body: ["The colours copy the fruit: wine rind outside, white pulp inside. Drag across the wraps."] },
+        { t: "text", body: ["The colours copy the fruit: wine rind outside, white pulp inside."] },
         { t: "custom", node: <InsideOut />, bleed: true },
         {
           t: "text",
@@ -503,7 +507,7 @@ export const kireedam: CaseStudy = {
       a: "One",
       b: "A2 sheet",
       blocks: [
-        { t: "text", body: ["Everything comes off one A2 sheet: two caps, a base, and a single strip that is both door and body. Locks and teeth hold it, not tape. Point at a part."] },
+        { t: "text", body: ["Everything comes off one A2 sheet: two caps, a base, and a single strip that is both door and body. Locks and teeth hold it, not tape."] },
         { t: "custom", node: <DieLine />, bleed: true },
         {
           t: "text",

@@ -10,20 +10,16 @@ const WIDTH = 30
 /**
  * The real cursor stays (it never lags). Behind the page, moving the mouse
  * leaves a short trail drawn with the line's grain that fades as it goes.
- * Over a project a small label says what a click will do. Nothing here
- * goes through React while the mouse moves: it is all written straight
- * to the canvas and the label.
+ * Nothing here goes through React while the mouse moves: it is all written
+ * straight to the canvas.
  */
 export function Cursor() {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const pillRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches
     const canvas = canvasRef.current
-    const pill = pillRef.current
-    const chip = pill?.firstElementChild
-    if (!fine || !canvas || !pill || !chip) return
+    if (!fine || !canvas) return
     const ctx = canvas.getContext("2d")
     if (!ctx) return
     const trail = !reducedMotion()
@@ -76,7 +72,6 @@ export function Cursor() {
       raf = pts.length ? requestAnimationFrame(draw) : 0
     }
 
-    let label: string | null = null
     const move = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return
       if (trail) {
@@ -84,32 +79,12 @@ export function Cursor() {
         if (pts.length > 90) pts.shift()
         if (!raf) raf = requestAnimationFrame(draw)
       }
-      pill.style.transform = `translate3d(${e.clientX + 16}px, ${e.clientY + 18}px, 0)`
-      const host = (e.target as Element | null)?.closest?.("[data-cursor]")
-      const next = host ? host.getAttribute("data-cursor") : null
-      if (next !== label) {
-        label = next
-        if (next) chip.textContent = next
-        chip.classList.toggle("is-on", !!next)
-      }
     }
-    const leave = () => {
-      label = null
-      chip.classList.remove("is-on")
-    }
-
-    // the page moves under a still mouse, or changes after a click: the label no longer fits
-    window.addEventListener("scroll", leave, { passive: true })
-    window.addEventListener("click", leave)
     window.addEventListener("pointermove", move, { passive: true })
-    document.documentElement.addEventListener("pointerleave", leave)
     window.addEventListener("resize", size)
     return () => {
       cancelAnimationFrame(raf)
-      window.removeEventListener("scroll", leave)
-      window.removeEventListener("click", leave)
       window.removeEventListener("pointermove", move)
-      document.documentElement.removeEventListener("pointerleave", leave)
       window.removeEventListener("resize", size)
     }
   }, [])
@@ -118,9 +93,6 @@ export function Cursor() {
     <>
       {/* above section backgrounds, below everything written on them */}
       <canvas ref={canvasRef} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-[1] h-screen w-screen" />
-      <div ref={pillRef} aria-hidden="true" className="pointer-events-none fixed left-0 top-0 z-[200]">
-        <div className="cursor-pill label flex h-7 items-center rounded-full bg-ink px-3 text-paper" />
-      </div>
     </>
   )
 }

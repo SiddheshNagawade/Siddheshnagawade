@@ -282,7 +282,7 @@ export const campusDog: CaseStudy = {
           t: "text",
           body: [
             "22 messes, about 24 kg of waste each, every day. We didn't need all of it. A dog eats about half a kilo, so even a small share goes a long way.",
-            "Drag to see why we aimed for 10 to 15 percent.",
+            "We aimed for 10 to 15 percent.",
           ],
         },
         { t: "custom", node: <Saving /> },
@@ -322,7 +322,6 @@ export const campusDog: CaseStudy = {
           t: "text",
           body: [
             "The carrier is three parts. We started with a quick model, then drew the containers and the hinge.",
-            "Tap through the parts to see why each one is the way it is.",
           ],
         },
         { t: "custom", node: <Carrier /> },

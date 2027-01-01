@@ -200,7 +200,7 @@ export const crinspire: CaseStudy = {
           t: "compare",
           before: { src: `${F}/instructions.webp`, alt: "Instructions page one with the palette legend", caption: "Instructions" },
           after: { src: `${F}/declaration.webp`, alt: "Declaration ticked and the start button active", caption: "Declaration" },
-          caption: "Drag to go from page one to page two",
+          caption: "Page one and page two",
         },
       ],
     },
@@ -248,7 +248,7 @@ export const crinspire: CaseStudy = {
           lead: true,
           body: [
             "A UCEED paper runs 2 to 3 hours in a browser tab. One refresh or one back swipe could end it, and a practice test that throws away your work teaches you to stop trusting it.",
-            "I went through every way an attempt could break and gave each one a guard. Click through the clock.",
+            "I went through every way an attempt could break and gave each one a guard.",
           ],
         },
         { t: "custom", node: <Guards />, bleed: true },

@@ -408,7 +408,7 @@ export const triad: CaseStudy = {
       blocks: [
         {
           t: "text",
-          body: ["I kept the geometry to shapes I could carve by hand, then built the details with cuts and joins. Pick a move to see where it lives on the model."],
+          body: ["I kept the geometry to shapes I could carve by hand, then built the details with cuts and joins."],
         },
         { t: "custom", node: <Moves />, bleed: true },
       ],

@@ -81,7 +81,7 @@ function MemoryRound() {
           </motion.p>
         </AnimatePresence>
         <p className="mt-3 max-w-[440px] text-[16px] leading-snug opacity-75">
-          The door is frosted red acrylic. You can still see the ball through it, but not the walls. Pick a time and drop the door, or drag the slider to step through it.
+          The door is frosted red acrylic. You can still see the ball through it, but not the walls.
         </p>
         <div className="mt-5 flex flex-wrap items-center gap-2">
           {LEVELS.map((l, i) => (
@@ -323,7 +323,7 @@ export const vaultRun: CaseStudy = {
             "We set up the whole escapement in Fusion 360 with working joints. That let us drive the motion on screen and check it before cutting a single part.",
           ],
         },
-        { t: "text", body: ["Scroll to let the door down 212 mm over the maze, as in our Fusion model. On the toy, the pendulum lets it through one tick at a time."] },
+        { t: "text", body: ["The door comes down 212 mm over the maze, as in our Fusion model. On the toy, the pendulum lets it through one tick at a time."] },
         {
           t: "scrub",
           frames: DOOR,

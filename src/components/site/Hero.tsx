@@ -13,7 +13,6 @@ const WORDS: Record<Category, string> = {
   games: "the game I'm building",
 }
 
-
 const LINES = ["I design products", "end to end,", "from first sketch", "to last edge case"]
 
 export function Hero() {
@@ -21,10 +20,13 @@ export function Hero() {
   const wide = useMedia("(min-width: 768px)")
 
   return (
-    <section id="top" className="relative h-[100svh] min-h-[560px] overflow-hidden md:[--hs:min(6.6vw,10.6svh)]">
+    <section id="top" className="relative h-[100svh] min-h-[560px] overflow-hidden [--hs:max(34px,min(11.5vw,(55svh_-_165px)/4.16))] md:[--hs:max(38px,min(6.6vw,10.6svh,(69svh_-_180px)/4.16))]">
       <HeroBurst phone={!wide} />
+      {/* one stack: headline, doors, name. Each pushes the next, so they can never
+          overlap, and the headline shrinks on short screens to leave them room */}
+      <div className="pointer-events-none absolute inset-x-4 bottom-[7svh] top-[38svh] z-10 flex flex-col *:pointer-events-auto *:w-fit md:inset-x-[3vw] md:top-[24svh]">
       <h1
-        className="absolute left-4 right-4 top-[38svh] z-10 select-none text-[11.5vw] font-[740] leading-[0.98] tracking-[-0.05em] text-ink md:left-[3vw] md:right-auto md:top-[24svh] md:text-[length:var(--hs)]"
+        className="select-none text-[length:var(--hs)] font-[740] leading-[0.98] tracking-[-0.05em] text-ink"
         aria-label={`${SITE.name}: I design products end to end, from first sketch to last edge case.`}
       >
         {LINES.map((l, i) => (
@@ -54,7 +56,7 @@ export function Hero() {
 
       {/* the doors, before any scrolling: whoever arrives picks what they came for */}
       <motion.p
-        className="absolute left-4 right-4 top-[calc(38svh+49vw)] z-10 text-[19px] font-[300] leading-[1.5] tracking-[-0.025em] md:left-[3vw] md:right-auto md:top-[calc(24svh+var(--hs)*4.4)] md:text-[clamp(17px,1.7vw,28px)]"
+        className="mt-3 text-[19px] font-[300] leading-[1.5] tracking-[-0.025em] md:text-[clamp(17px,min(1.7vw,3svh),28px)]"
         initial={{ opacity: 0, y: 16 }}
         animate={ready ? { opacity: 1, y: 0 } : undefined}
         transition={{ duration: 0.7, ease: EXPO, delay: 0.25 }}
@@ -65,7 +67,7 @@ export function Hero() {
           return (
             <span key={c.id} className={i === 2 ? "block" : i === 1 ? "max-md:block" : ""}>
               {i === 2 ? <span className="text-ink/60">or </span> : " "}
-              <PageLink to={`/work?c=${c.id}`} label={c.label} data-cursor="See these" className="inline font-[680] underline decoration-ink/20 decoration-2 underline-offset-[0.22em] transition-colors hover:decoration-ink">
+              <PageLink to={`/work?c=${c.id}`} label={c.label} className="inline font-[680] underline decoration-ink/20 decoration-2 underline-offset-[0.22em] transition-colors hover:decoration-ink">
                 {WORDS[c.id]}
               </PageLink>
               <InlinePic src={p?.cover} tint={p?.tint} className="!mr-0" />
@@ -76,16 +78,17 @@ export function Hero() {
       </motion.p>
 
       <motion.div
-        className="absolute bottom-[7svh] left-4 z-10 md:left-[3vw]"
+        className="mt-auto pt-5"
         initial={{ opacity: 0, y: 16, filter: "blur(8px)" }}
         animate={ready ? { opacity: 1, y: 0, filter: "blur(0px)" } : undefined}
         transition={{ duration: 0.7, ease: EXPO, delay: 0.3 }}
       >
         <p className="text-[clamp(18px,1.6vw,24px)] font-[620] tracking-[-0.02em]">{SITE.name}</p>
-        <p className="mt-1 max-w-[34ch] text-[15px] leading-snug tracking-[-0.01em] text-ink/70 md:max-w-none md:text-[clamp(15px,1.15vw,19px)]">
+        <p className="mt-1 text-[15px] leading-snug tracking-[-0.01em] text-ink/70 md:text-[clamp(15px,1.15vw,19px)]">
           Product designer. {SITE.studying}, {SITE.year}
         </p>
       </motion.div>
+      </div>
     </section>
   )
 }

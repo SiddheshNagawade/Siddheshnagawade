@@ -131,7 +131,6 @@ function Card({ p, i, prog, phone }: { p: Project; i: number; prog: MotionValue<
       <PageLink
         to={`/work/${p.slug}`}
         label={p.title}
-        data-cursor="Open project"
         aria-label={`${p.title}: open the project`}
         className={cn("group block text-left", WIDTH[p.shape])}
       >

@@ -322,7 +322,7 @@ export const shift: CaseStudy = {
         {
           t: "text",
           body: [
-            "First I checked that it could fold at all. The first block hit the seat stay at 28° and 46°. Two **slots** let the arms pass the frame, and nothing touched across the full sweep after that. Scroll to fold it.",
+            "First I checked that it could fold at all. The first block hit the seat stay at 28° and 46°. Two **slots** let the arms pass the frame, and nothing touched across the full sweep after that.",
           ],
         },
         { t: "row", frame: "plain", items: [{ src: f("fold-collision-1"), alt: "Fold collision before slots", caption: "Before slots: collision" }, { src: f("fold-collision-2"), alt: "Fold clear after slots", caption: "After slots: clear" }] },
@@ -358,7 +358,7 @@ export const shift: CaseStudy = {
           t: "text",
           body: [
             "The tree shape follows the path the force takes. In a plain 13.7 kg block, 72% of the steel carried under 2 MPa while the peak was 42 MPa. Steel yields at 207, so most of that block did nothing.",
-            "Shape optimisation kept a band from the foot to the seat: **13.6 kg down to 6.67 kg**. That block was only for finding the shape. The real carrier is thin plate and weighs about 2.1 kg. Scroll to watch the rest fall away.",
+            "Shape optimisation kept a band from the foot to the seat: **13.6 kg down to 6.67 kg**. That block was only for finding the shape. The real carrier is thin plate and weighs about 2.1 kg.",
           ],
         },
         {

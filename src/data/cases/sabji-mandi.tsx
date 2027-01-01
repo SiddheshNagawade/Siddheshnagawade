@@ -431,9 +431,9 @@ export const sabjiMandi: CaseStudy = {
       a: "Four",
       b: "rounds",
       blocks: [
-        { t: "text", body: ["The stall went through four rounds in Fusion 360. Switch between them, and between packed and open."] },
+        { t: "text", body: ["The stall went through four rounds in Fusion 360."] },
         { t: "custom", node: <Rounds />, bleed: true },
-        { t: "text", body: ["Scroll to open the final stall, driven by the real joints in our model: the front cage drops, the crate levels slide out, then the canopy rises and unfolds."] },
+        { t: "text", body: ["The final stall opens on the real joints in our model: the front cage drops, the crate levels slide out, then the canopy rises and unfolds."] },
         {
           t: "scrub",
           frames: Array.from({ length: 12 }, (_, i) => `${F}/open/open-f${String(i + 1).padStart(2, "0")}.webp`),

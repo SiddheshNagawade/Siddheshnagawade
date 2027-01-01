@@ -21,7 +21,7 @@ export function Choose() {
         viewport={{ once: true, amount: 0.3 }}
         transition={{ duration: 1, ease: EXPO }}
       >
-        <PageLink to="/work" label="All work" data-cursor="See them all" className="group mt-5 block w-fit text-left text-[9.6vw] font-[760] leading-[1.06] tracking-[-0.05em] md:text-[6vw]">
+        <PageLink to="/work" label="All work" className="group mt-5 block w-fit text-left text-[9.6vw] font-[760] leading-[1.06] tracking-[-0.05em] md:text-[6vw]">
           See all {PROJECTS.length} projects
           <span className="ml-[0.12em] hidden whitespace-nowrap md:inline">
             {rest.map((p) => (

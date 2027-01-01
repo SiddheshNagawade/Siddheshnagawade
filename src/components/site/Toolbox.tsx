@@ -137,7 +137,6 @@ export function Toolbox() {
         <h2 id="tools-h" className="text-[9vw] font-[740] leading-none tracking-[-0.05em] md:text-[4vw]">
           My <span className="f-wide font-[300]">toolbox</span>
         </h2>
-        <p className="max-w-[44ch] text-[16px] text-ink/65 md:text-right md:text-[17px]"><span className="md:hidden">Tap a pile to open it.</span><span className="hidden md:inline">Point at a pile to open it.</span></p>
       </div>
 
       <ul className="mt-[5vh] grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-[1.2vw] xl:grid-cols-6">
@@ -158,7 +157,7 @@ export function Toolbox() {
                 type="button"
                 aria-expanded={on}
                 onClick={() => setOpen(on ? null : gi)}
-                className="block h-full w-full rounded-[1.2rem] bg-white p-4 text-left ring-1 ring-ink/10 md:p-5"
+                className="block h-full w-full cursor-pointer rounded-[1.2rem] bg-white p-4 text-left shadow-[4px_4px_0_-1px_#fff,4px_4px_0_0_rgba(17,17,16,.12)] ring-1 ring-ink/10 md:p-5"
               >
                 <span className="isolate flex -space-x-3">
                   {g.tools.slice(0, 4).map((t, k) => (

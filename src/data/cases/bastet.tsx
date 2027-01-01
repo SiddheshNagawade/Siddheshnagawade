@@ -46,7 +46,7 @@ function Clap() {
           <p className="mt-4 max-w-[34ch] text-[15px] leading-snug opacity-70">
             {on
               ? "A clap switch inside the body turns her on and off. No button breaks the black surface."
-              : "Click anywhere here. The real lamp listens for a clap."}
+              : "The real lamp listens for a clap."}
           </p>
           <span
             className="mt-6 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-[14px] transition-colors"
@@ -195,7 +195,6 @@ export const bastet: CaseStudy = {
           lead: true,
           body: [
             "We didn't want an Egyptian pattern stuck on a lampshade. Every part of this lamp had to come from something the Egyptians believed.",
-            "Pick a part of the lamp to see where it came from.",
           ],
         },
         { t: "custom", node: <Sources />, bleed: true },

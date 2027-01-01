@@ -267,7 +267,7 @@ function HTrack({ children, caption }: { children: ReactNode; caption?: string }
         <div data-lenis-prevent className="flex snap-x gap-3 overflow-x-auto px-5 pb-4 [scrollbar-width:none]">
           {children}
         </div>
-        <Caption text={caption ? `${caption}  ·  swipe` : "swipe"} className="px-5" />
+        <Caption text={caption} className="px-5" />
       </figure>
     )
   return (
@@ -341,7 +341,7 @@ function Scrub({ b }: { b: Extract<Block, { t: "scrub" }> }) {
           <div className="relative h-[2px] flex-1 rounded-full bg-ink/10">
             <div className="absolute left-0 top-0 h-full rounded-full bg-ink transition-[width] duration-200" style={{ width: `${((i + 1) / b.frames.length) * 100}%` }} />
           </div>
-          <span className="label text-ink/60">{b.labels?.[i] ?? b.caption ?? "scroll"}</span>
+          <span className="label text-ink/60">{b.labels?.[i] ?? b.caption}</span>
         </div>
       </div>
     </div>

@@ -222,7 +222,7 @@ export const lineAccurate: CaseStudy = {
       a: "One",
       b: "drawing",
       blocks: [
-        { t: "text", body: ["A projection of a line, drawn from a blank sheet. Scroll to watch it build up."] },
+        { t: "text", body: ["A projection of a line, drawn from a blank sheet."] },
         {
           t: "scrub",
           frames: Array.from({ length: 12 }, (_, i) => `${F}/frames/draw-f${String(i + 1).padStart(2, "0")}.webp`),
@@ -256,7 +256,7 @@ export const lineAccurate: CaseStudy = {
             "So the A4 sheet has 1 mm small squares and 10 mm big squares, with snap fixed to 1 mm. A 50 mm line in a textbook question is now a 50 mm line on screen.",
           ],
         },
-        { t: "custom", node: <Spots src={im("drawing-close")} ratio="1160 / 797" alt="Close up of the finished projection drawing" spots={DRAWING} caption="Tap a dot. Screenshot of the live app." />, bleed: true },
+        { t: "custom", node: <Spots src={im("drawing-close")} ratio="1160 / 797" alt="Close up of the finished projection drawing" spots={DRAWING} caption="Screenshot of the live app." />, bleed: true },
         {
           t: "row",
           items: [
@@ -289,7 +289,7 @@ export const lineAccurate: CaseStudy = {
         {
           t: "text",
           lead: true,
-          body: ["CAD apps show every tool at once. Here the rail starts with 4, and the rest are one click away. Tap through the real rail."],
+          body: ["CAD apps show every tool at once. Here the rail starts with 4, and the rest are one click away."],
         },
         { t: "custom", node: <Rail />, bleed: true },
         {
@@ -363,7 +363,7 @@ export const lineAccurate: CaseStudy = {
             "After those, the next tool is a compass. It is core to Engineering Drawing and the app does not have one yet.",
           ],
         },
-        { t: "custom", node: <Spots src={im("editor-line-selected")} ratio="16 / 10" alt="Line settings showing white as the default colour" spots={ISSUES} caption="Tap a dot. Problems in my own build." />, bleed: true },
+        { t: "custom", node: <Spots src={im("editor-line-selected")} ratio="16 / 10" alt="Line settings showing white as the default colour" spots={ISSUES} caption="Problems in my own build." />, bleed: true },
         {
           t: "text",
           body: [

@@ -27,7 +27,7 @@ function Hero() {
     <div className="overflow-hidden rounded-[8px] px-4 py-8 md:px-10 md:py-12" style={{ background: BROWN }}>
       <div className="mx-auto grid max-w-[980px] grid-cols-5 gap-2 md:gap-4">
         {ROW.map((k, i) => (
-          <div key={k} className="relative overflow-hidden rounded-[3px] shadow-[0_14px_30px_-10px_rgba(0,0,0,.6)]" style={{ aspectRatio: "480/740" }}>
+          <div key={k} className="cursor-crosshair relative overflow-hidden rounded-[3px] shadow-[0_14px_30px_-10px_rgba(0,0,0,.6)]" style={{ aspectRatio: "480/740" }}>
             <img loading="lazy" decoding="async" src={look(`${k}-clean`)} alt="" className="absolute inset-0 h-full w-full object-contain" />
             <motion.img
               src={look(`${k}-heat`)}
@@ -115,9 +115,9 @@ function FirstLook() {
             ) : (
               <>
                 <p className="mt-2 text-[30px] leading-tight md:text-[38px]" style={{ fontFamily: SERIF }}>
-                  Click where your eye went first.
+                  Where did your eye go first?
                 </p>
-                <p className="mt-3 max-w-[440px] text-[16px] leading-snug opacity-70">Don't think about it. That first spot is what the study measured.</p>
+                <p className="mt-3 max-w-[440px] text-[16px] leading-snug opacity-70">That first spot is what the study measured.</p>
               </>
             )}
           </motion.div>
@@ -352,7 +352,7 @@ function EightCovers() {
       <p className="mt-4 min-h-[44px] text-[15px] leading-snug opacity-80">
         {cue
           ? `4 of the 8 covers have a ${name}. The other 4 are the same mix without it, so a difference between the two halves points to the ${name}.`
-          : "Pick a cue to see which covers carry it."}
+          : "Eight covers, with every mix of the three."}
       </p>
     </div>
   )
@@ -461,7 +461,7 @@ function Seen() {
           </Fragment>
         ))}
       </div>
-      <p className="mt-4 text-[12px] opacity-50">People out of 13 who looked at each area at least once. Two covers carry two separate labels. Tap a column to focus on it.</p>
+      <p className="mt-4 text-[12px] opacity-50">People out of 13 who looked at each area at least once. Two covers carry two separate labels.</p>
     </div>
   )
 }
@@ -575,7 +575,7 @@ export const eyeTracking: CaseStudy = {
   chapters: [
     {
       id: "try",
-      a: "Try it",
+      a: "Your eyes",
       b: "first",
       blocks: [
         { t: "text", lead: true, body: ["Before any numbers, see what you do. These are five of the covers from the study."] },
@@ -612,7 +612,7 @@ export const eyeTracking: CaseStudy = {
           t: "text",
           body: [
             "To keep the cues apart, we picked 8 real covers that cover every mix: face or none, sticker or none, famous author or not.",
-            "That way each cue sits on exactly half the covers. Try it.",
+            "That way each cue sits on exactly half the covers.",
           ],
         },
         { t: "custom", node: <EightCovers /> },

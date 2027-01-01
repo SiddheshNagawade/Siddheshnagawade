@@ -421,7 +421,7 @@ export const wildroam: CaseStudy = {
           t: "compare",
           before: { src: `${F}/land-made.webp`, alt: "Mountains made from noise, seen from above", caption: "Made up" },
           after: { src: `${F}/land-real.webp`, alt: "The same range with real Earth carving", caption: "Real carving" },
-          caption: "Drag to compare the same range",
+          caption: "The same range, before and after",
         },
       ],
     },
@@ -444,7 +444,7 @@ export const wildroam: CaseStudy = {
             "Some animals' skin stretched badly at the neck and shoulders when they moved. So I had a check sheet made for all of them: red where the skin stretches, blue where it squashes, next to the same pose as the player sees it.",
           ],
         },
-        { t: "img", src: `${F}/skin-check.webp`, alt: "A check sheet of every animal mid move, with stretched skin marked red and squashed skin blue", caption: "Skin check, 12 Dec. Click to zoom" },
+        { t: "img", src: `${F}/skin-check.webp`, alt: "A check sheet of every animal mid move, with stretched skin marked red and squashed skin blue", caption: "Skin check, 12 Dec" },
       ],
     },
     {

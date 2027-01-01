@@ -184,7 +184,7 @@ export const align: CaseStudy = {
         {
           t: "text",
           body: [
-            "We designed one journey of ten stages instead of three separate apps. Each person only sees their part. Tap a role to follow it.",
+            "We designed one journey of ten stages instead of three separate apps. Each person only sees their part.",
           ],
         },
         { t: "custom", node: <Journey />, bleed: true },
@@ -383,7 +383,7 @@ export const align: CaseStudy = {
         {
           t: "text",
           body: [
-            "The happy path was the easy part. Most of what people told us was about the visit failing. Pick a problem to see what we heard and the screen that answers it.",
+            "The happy path was the easy part. Most of what people told us was about the visit failing.",
           ],
         },
         { t: "custom", node: <GoesWrong />, bleed: true },

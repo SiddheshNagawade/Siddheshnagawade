@@ -381,7 +381,7 @@ export default function CaseStudy() {
           {CATEGORIES.filter((c) => c.id !== p.folder).map((c, i) => (
             <span key={c.id}>
               {i ? <span className="text-ink/55"> or </span> : null}
-              <PageLink to={`/work?c=${c.id}`} label={c.label} data-cursor="See these" className="inline font-[680] underline decoration-ink/20 decoration-2 underline-offset-[0.2em] transition-colors hover:decoration-ink">
+              <PageLink to={`/work?c=${c.id}`} label={c.label} className="inline font-[680] underline decoration-ink/20 decoration-2 underline-offset-[0.2em] transition-colors hover:decoration-ink">
                 {DOORS[c.id]}
               </PageLink>
               <InlinePic src={getProject(DOOR_PIC[c.id])?.cover} tint={getProject(DOOR_PIC[c.id])?.tint} />

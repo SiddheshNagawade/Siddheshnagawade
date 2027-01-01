@@ -77,7 +77,7 @@ function Card({ p, i }: { p: Project; i: number }) {
       exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.2 } }}
       transition={{ duration: 0.7, ease: EXPO, delay: Math.min(i, 8) * 0.04 }}
     >
-      <PageLink to={`/work/${p.slug}`} label={p.title} data-cursor="Open project" className="group block w-full text-left">
+      <PageLink to={`/work/${p.slug}`} label={p.title} className="group block w-full text-left">
         <span className="relative block aspect-[16/10] overflow-hidden rounded-[1rem]" style={{ background: p.tint ?? "#e8e8e4" }}>
           <span className="absolute inset-0 transition-transform duration-[900ms] ease-[var(--ease-expo)] group-hover:scale-[1.04] group-focus-visible:scale-[1.04]">
             <Thumb p={p} w={760} h={475} />
