@@ -25,7 +25,7 @@ export function WorkBar() {
   const wide = useMedia("(min-width: 1024px)")
   const ref = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState<Category | null>(null)
-  const [atEnd, setAtEnd] = useState(false)
+  const [away, setAway] = useState(false)
 
   const onIndex = pathname === "/work"
   const onPlay = pathname === "/play"
@@ -52,13 +52,22 @@ export function WorkBar() {
     }
   }, [open])
 
-  // on phones the bar sits at the bottom: it steps aside for the footer's last row
+  // it steps aside while you read down and near the footer, and comes back as you scroll up
   useEffect(() => {
     if (!show) return
     let raf = 0
+    let last = window.scrollY
     const check = () => {
       raf = 0
-      setAtEnd(window.scrollY + window.innerHeight > document.documentElement.scrollHeight - 150)
+      const y = window.scrollY
+      const foot = document.querySelector("footer")?.getBoundingClientRect().top ?? Infinity
+      if (foot < (wide ? 90 : window.innerHeight - 20)) setAway(true)
+      else if (y < 240 || y < last - 4) setAway(false)
+      else if (y > last + 4) {
+        setAway(true)
+        setOpen(null)
+      }
+      last = y
     }
     const queue = () => {
       if (!raf) raf = requestAnimationFrame(check)
@@ -69,7 +78,7 @@ export function WorkBar() {
       cancelAnimationFrame(raf)
       window.removeEventListener("scroll", queue)
     }
-  }, [show, pathname])
+  }, [show, pathname, wide])
 
   if (!show) return null
 
@@ -99,7 +108,7 @@ export function WorkBar() {
     <motion.div
       className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-3 lg:bottom-auto lg:top-6"
       initial={{ opacity: 0 }}
-      animate={ready ? { opacity: 1, y: atEnd && !wide ? 90 : 0 } : undefined}
+      animate={ready ? { opacity: 1, y: away ? (wide ? -110 : 90) : 0 } : undefined}
       transition={{ duration: 0.7, ease: EXPO }}
     >
       <div ref={ref} className="pointer-events-auto relative">

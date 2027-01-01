@@ -98,11 +98,16 @@ export function Cursor() {
       chip.classList.remove("is-on")
     }
 
+    // the page moves under a still mouse, or changes after a click: the label no longer fits
+    window.addEventListener("scroll", leave, { passive: true })
+    window.addEventListener("click", leave)
     window.addEventListener("pointermove", move, { passive: true })
     document.documentElement.addEventListener("pointerleave", leave)
     window.addEventListener("resize", size)
     return () => {
       cancelAnimationFrame(raf)
+      window.removeEventListener("scroll", leave)
+      window.removeEventListener("click", leave)
       window.removeEventListener("pointermove", move)
       document.documentElement.removeEventListener("pointerleave", leave)
       window.removeEventListener("resize", size)

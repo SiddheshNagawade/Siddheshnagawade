@@ -15,12 +15,12 @@ const LINKS = [
   { id: "contact", label: "Contact" },
 ]
 
-/** The signature as a logo (84px wide, 104 on desktop: the loader lands it exactly here). */
-export function SignatureMark({ className }: { className?: string }) {
+/** The signature as a logo. With `sign` it writes itself once, while the page is already there to read. */
+export function SignatureMark({ className, sign = false }: { className?: string; sign?: boolean }) {
   return (
     <svg viewBox={`0 0 ${SIG.w} ${SIG.h}`} className={className} fill="none" aria-hidden="true">
-      <path d={SIG_D} stroke="currentColor" strokeWidth={11} strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx={SIG.dot[0]} cy={SIG.dot[1]} r={8} fill="currentColor" />
+      <motion.path d={SIG_D} stroke="currentColor" strokeWidth={11} strokeLinecap="round" strokeLinejoin="round" initial={sign ? { pathLength: 0 } : false} animate={{ pathLength: 1 }} transition={{ duration: 1.1, ease: [0.42, 0, 0.22, 1] }} />
+      <motion.circle cx={SIG.dot[0]} cy={SIG.dot[1]} r={8} fill="currentColor" initial={sign ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 0.15, delay: 1.05 }} />
     </svg>
   )
 }
@@ -95,10 +95,9 @@ export function Nav() {
           type="button"
           aria-label={`${SITE.name}, back to the start`}
           className="pointer-events-auto block w-[84px] transition-transform duration-500 ease-[var(--ease-expo)] hover:-rotate-3 md:w-[104px]"
-          style={{ opacity: ready ? 1 : 0 }}
           onClick={() => navTo("/", "Siddhesh.")}
         >
-          <SignatureMark className="block h-auto w-full" />
+          <SignatureMark sign className="block h-auto w-full" />
         </button>
 
         <motion.nav

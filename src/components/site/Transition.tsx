@@ -100,7 +100,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
       const now = document.querySelector("main")
       if (now && now !== old) break
     }
-    await firstScreen(5000)
+    await firstScreen(900)
     if (hash) scrollToId(hash, true)
     else scrollToTop()
     // let the new page draw once under the sheet, so lifting it is smooth
@@ -119,7 +119,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
           animate={
             phase === "cover" ? { clipPath: "inset(0% 0% 0% 0%)" } : { clipPath: "inset(0% 0% 100% 0%)" }
           }
-          transition={{ duration: 0.8, ease: INOUT }}
+          transition={{ duration: 0.5, ease: INOUT }}
           onAnimationComplete={() => {
             if (phase === "cover") void change()
             else setPhase("idle")
@@ -134,7 +134,7 @@ export function TransitionProvider({ children }: { children: ReactNode }) {
             className="relative block text-[16vw] font-[800] leading-[0.82] tracking-[-0.055em]"
             initial={{ y: "40%", opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: 0.08 }}
           >
             <Bobbing text={label || "Siddhesh."} />
           </motion.span>

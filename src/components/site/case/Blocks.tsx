@@ -278,7 +278,10 @@ function HTrack({ children, caption }: { children: ReactNode; caption?: string }
             {children}
           </motion.div>
         </motion.div>
-        <Caption text={caption} className="mt-2" />
+        {/* under the first picture, not at the edge of the screen */}
+        <div style={{ paddingLeft: geo.over ? geo.left : 0 }}>
+          <Caption text={caption} className="mt-2" />
+        </div>
       </div>
     </div>
   )
@@ -376,7 +379,7 @@ function Stats({ b }: { b: Extract<Block, { t: "stats" }> }) {
     <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:flex md:flex-wrap md:gap-x-14">
       {b.items.map((s, i) => (
         <motion.div key={i} {...r} transition={{ duration: 1.1, ease: EXPO, delay: i * 0.07 }} className="md:max-w-[16ch]">
-          <div className="text-[13vw] font-[760] leading-[0.85] tracking-[-0.06em] md:text-[min(4.6vw,64px)]">{s.v}</div>
+          <div className="whitespace-nowrap text-[11vw] font-[760] leading-[0.85] tracking-[-0.06em] md:text-[min(4.6vw,64px)]">{s.v}</div>
           <div className="label mt-3 text-ink/60">{s.l}</div>
         </motion.div>
       ))}

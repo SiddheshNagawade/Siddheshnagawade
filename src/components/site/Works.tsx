@@ -4,7 +4,7 @@ import { ProjectVisual } from "./ProjectVisual"
 import { RollText } from "./bits"
 import { PageLink } from "./PageLink"
 import { FEATURED, type Project } from "@/data/projects"
-import { getLenis, reducedMotion, scrollToY, useSoft } from "@/lib/motion"
+import { getLenis, reducedMotion, scrollToY, travelling, useSoft } from "@/lib/motion"
 import { READ, Track, addTimed, lineWidth, loop, type Pt } from "@/lib/thread"
 import { GRAIN } from "@/lib/grain"
 import { prefetchRoute } from "@/lib/routes"
@@ -21,7 +21,7 @@ import { cn } from "@/lib/utils"
 
 const N = FEATURED.length
 /** The stage's timeline, in project-lengths: an intro, one per project, an outro. */
-const INTRO = 1
+const INTRO = 0.7
 const OUTRO = 0.55
 const TOTAL = INTRO + N + OUTRO
 /** Scrolling per project-length, in screen heights. */
@@ -65,15 +65,28 @@ function buildLine({ vw, vh, top, inX }: Geo) {
     times.push(t)
   }
 
-  // in from the top, between the two words, as the stage settles
-  at([inX, 0], top - R)
-  at([inX + vw * 0.004, R * 0.55])
-  at([inX - vw * 0.006, R], T(0))
-  // down to the bottom-left corner while the words part
-  // (staying above the loops, so it never crosses a number)
-  at([inX - vw * 0.16, R + (yb - R) * 0.5])
-  at([cornerX - vw * 0.01, yb - r * 3.2])
-  at([cornerX, yb], T(INTRO - 0.05))
+  if (phone) {
+    // phones have no gap beside the words: swing over above them and run down
+    // the left edge, so the line never crosses a headline
+    at([inX, 0], top - R)
+    at([inX - vw * 0.12, vh * 0.05])
+    at([vw * 0.16, vh * 0.085])
+    at([5, vh * 0.15])
+    at([5, R], T(0))
+    at([5, R + (yb - R) * 0.6])
+    at([6, yb - 26])
+    at([x0 + 2, yb], T(INTRO - 0.05))
+  } else {
+    // in from the top, between the two words, as the stage settles
+    at([inX, 0], top - R)
+    at([inX + vw * 0.004, R * 0.55])
+    at([inX - vw * 0.006, R], T(0))
+    // down to the bottom-left corner while the words part
+    // (staying above the loops, so it never crosses a number)
+    at([inX - vw * 0.16, R + (yb - R) * 0.5])
+    at([cornerX - vw * 0.01, yb - r * 3.2])
+    at([cornerX, yb], T(INTRO - 0.05))
+  }
 
   // along the bottom: a small loop as each project arrives
   FEATURED.forEach((_, i) => {
@@ -155,15 +168,14 @@ function Caption({ p, i, prog }: { p: Project; i: number; prog: MotionValue<numb
         </div>
       </div>
       <motion.div
-        className="pointer-events-auto absolute bottom-[14svh] left-4 right-4 md:bottom-auto md:left-auto md:right-[3vw] md:top-[13.5svh] md:w-[22vw]"
+        className="pointer-events-auto absolute bottom-[12svh] left-4 right-4 md:bottom-auto md:left-auto md:right-[3vw] md:top-[13.5svh] md:w-[22vw]"
         style={{ opacity, filter, visibility }}
       >
         <p className="label text-muted">
           {p.kind} · {p.year}
         </p>
         <p className="mt-2 hidden text-[15px] leading-snug md:block md:text-[17px]">{p.line}</p>
-        <PageLink to={`/work/${p.slug}`} label={p.title} className="roll-host label mt-3 inline-flex items-center gap-2 text-ink">
-          <span className="grain-fill h-2 w-2 rounded-full" />
+        <PageLink to={`/work/${p.slug}`} label={p.title} className="roll-host mt-3 inline-flex h-11 items-center rounded-full bg-ink px-5 text-[15px] font-[620] tracking-[-0.01em] text-paper">
           <RollText text="Open project →" />
         </PageLink>
       </motion.div>
@@ -238,7 +250,8 @@ export function Works() {
     if (!g) return
     const y = g.top + centre(i) * UNIT * g.vh
     aimRef.current = y
-    scrollToY(y)
+    setActive(i) // light the number at once
+    scrollToY(y, 0.7)
   }
 
   // Helping the scroll along. The moment you let go (wheel, trackpad or
@@ -274,7 +287,7 @@ export function Works() {
       const y = window.scrollY
       vel = vel * 0.6 + (y - prevY) * 0.4
       prevY = y
-      if (held || aimRef.current !== null || performance.now() - lastInput < 90) return
+      if (held || travelling() || aimRef.current !== null || performance.now() - lastInput < 90) return
 
       // where the scroll would come to rest by itself
       const lenis = getLenis()
@@ -326,9 +339,9 @@ export function Works() {
   }, [active])
 
   // the two words part, and fade into the background
-  const leftX = useTransform(prog, [0, 0.9], ["0vw", "-24vw"])
-  const rightX = useTransform(prog, [0, 0.9], ["0vw", "27vw"])
-  const wordColor = useTransform(prog, [0.1, 0.85], ["#111110", "#e2e2de"])
+  const leftX = useTransform(prog, [0, 0.6], ["0vw", "-24vw"])
+  const rightX = useTransform(prog, [0, 0.6], ["0vw", "27vw"])
+  const wordColor = useTransform(prog, [0.05, 0.55], ["#111110", "#e2e2de"])
 
   return (
     <section id="work" ref={sectionRef} className="relative" style={{ height: `${(TOTAL * UNIT + 1) * 100}svh` }}>

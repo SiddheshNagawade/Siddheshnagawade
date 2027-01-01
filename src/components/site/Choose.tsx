@@ -1,97 +1,49 @@
 import { motion } from "framer-motion"
-import { useState } from "react"
 import { PageLink } from "./PageLink"
-import { InlinePic, Peek } from "./InlinePic"
-import { CATEGORIES, PROJECTS, inCategory, type Category } from "@/data/projects"
+import { InlinePic } from "./InlinePic"
+import { PROJECTS } from "@/data/projects"
 import { EXPO } from "@/lib/motion"
-import { cn } from "@/lib/utils"
-
-const WORDS: Record<Category, string> = {
-  product: "things you can hold",
-  digital: "screens and research",
-  games: "the game I'm building",
-}
 
 /**
- * After the highlights, one sentence you finish yourself: "Show me ...".
- * Each choice carries a few small pictures of what's behind it, tucked into
- * the words, and they open up when you point at it.
+ * After the highlights: everything else, in one big link. The choice between
+ * kinds of work is made in the hero, so it isn't asked again here.
  */
 export function Choose() {
-  const [on, setOn] = useState<Category | null>(null)
-
+  const rest = PROJECTS.filter((p) => p.cover && !p.featured).slice(0, 4)
   return (
-    <section id="choose" aria-labelledby="choose-h" className="relative z-[6] flex min-h-[100svh] flex-col justify-center bg-paper px-4 py-[12vh] md:px-[3vw]">
+    <section id="choose" aria-labelledby="choose-h" className="relative z-[6] flex min-h-[70svh] flex-col justify-center bg-paper px-4 py-[12vh] md:px-[3vw]">
       <p id="choose-h" className="label text-muted">
-        There's more. {PROJECTS.length} projects in all.
+        There's more
       </p>
-      <motion.p
-        className="mt-6 text-[10vw] font-[300] leading-[1.12] tracking-[-0.045em] md:text-[5.4vw]"
+      <motion.div
         initial={{ opacity: 0, y: 40 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.3 }}
         transition={{ duration: 1, ease: EXPO }}
-        onPointerLeave={() => setOn(null)}
       >
-        <span className="f-wide">Show me </span>
-        {CATEGORIES.map((c, i) => {
-          const pics = inCategory(c.id).filter((p) => p.cover && p.folder === c.id).slice(0, 3)
-          return (
-            <span key={c.id}>
-              <PageLink
-                to={`/work?c=${c.id}`}
-                label={c.label}
-                data-cursor="See these"
-                onPointerEnter={() => setOn(c.id)}
-                onFocus={() => setOn(c.id)}
-                className={cn("inline-block text-left font-[760] tracking-[-0.05em] transition-colors duration-300", on && on !== c.id ? "text-ink/25" : "text-ink")}
-              >
-                {WORDS[c.id]}
-                <span className="ml-[0.15em] whitespace-nowrap">
-                  {pics.map((p) => (
-                    <InlinePic key={p.slug} src={p.cover} tint={p.tint} className="!mx-[0.06em]" />
-                  ))}
-                  <span className="font-[300] text-ink/25">{i < CATEGORIES.length - 2 ? "," : i === CATEGORIES.length - 2 ? "," : "."}</span>
-                </span>
-              </PageLink>
-              {i === CATEGORIES.length - 2 ? <span className="text-ink/25"> or </span> : " "}
-            </span>
-          )
-        })}
-      </motion.p>
-
-      {CATEGORIES.map((c) => (
-        <Peek
-          key={c.id}
-          pics={inCategory(c.id).filter((p) => p.cover && p.folder === c.id).slice(0, 3).map((p) => ({ src: p.cover, tint: p.tint, key: p.slug }))}
-          open={on === c.id}
-          className="bottom-[12vh] right-[12vw] w-[17vw]"
-        />
-      ))}
-
-      <div className="mt-[6vh] flex flex-col items-start gap-4 md:flex-row md:items-center md:gap-10">
-        <PageLink
-          to="/work"
-          label="All work"
-          className="group inline-flex items-center gap-3 text-[18px] font-[600] tracking-[-0.02em] md:text-[22px]"
-        >
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-accent text-accent-ink transition-transform duration-500 group-hover:-rotate-45">→</span>
-          Or just show me everything
+        <PageLink to="/work" label="All work" data-cursor="See them all" className="group mt-5 block w-fit text-left text-[9.6vw] font-[760] leading-[1.06] tracking-[-0.05em] md:text-[6vw]">
+          See all {PROJECTS.length} projects
+          <span className="ml-[0.12em] hidden whitespace-nowrap md:inline">
+            {rest.map((p) => (
+              <InlinePic key={p.slug} src={p.cover} tint={p.tint} className="!mx-[0.05em]" />
+            ))}
+          </span>{" "}
+          <span className="inline-block transition-transform duration-500 group-hover:-rotate-45">→</span>
         </PageLink>
-        {/* the side work, one step away from the main work */}
-        <PageLink
-          to="/play"
-          label="Extras"
-          className="group inline-flex items-center gap-3 text-[18px] font-[600] tracking-[-0.02em] text-ink/60 transition-colors hover:text-ink md:text-[22px]"
-        >
-          <span className="grid h-10 w-10 place-items-center rounded-full bg-ink text-accent transition-transform duration-500 group-hover:scale-110">
-            <svg viewBox="0 0 24 24" className="ml-0.5 h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
-              <path d="M7 4.5v15l12-7.5z" />
-            </svg>
-          </span>
-          Films and posters, for fun
-        </PageLink>
-      </div>
+      </motion.div>
+      {/* the side work, one step away from the main work */}
+      <PageLink
+        to="/play"
+        label="Extras"
+        className="group mt-[5vh] inline-flex w-fit items-center gap-3 text-[18px] font-[600] tracking-[-0.02em] text-ink/60 transition-colors hover:text-ink md:text-[22px]"
+      >
+        <span className="grid h-10 w-10 place-items-center rounded-full bg-ink text-accent transition-transform duration-500 group-hover:scale-110">
+          <svg viewBox="0 0 24 24" className="ml-0.5 h-3.5 w-3.5" fill="currentColor" aria-hidden="true">
+            <path d="M7 4.5v15l12-7.5z" />
+          </svg>
+        </span>
+        Films and posters, for fun
+      </PageLink>
     </section>
   )
 }

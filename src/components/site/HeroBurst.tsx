@@ -77,7 +77,9 @@ export function HeroBurst({ phone }: { phone: boolean }) {
       ITEMS.forEach((it, i) => {
         const p = phone ? it.phone : it.wide
         home[i].x = ((p?.x ?? 50) / 100) * W
-        home[i].y = ((p?.y ?? 50) / 100) * H
+        // on short laptop screens the top ones would slide under the menu: keep them clear of it
+        const tall = (p?.w ?? 0) * 0.0038 * W
+        home[i].y = Math.max(((p?.y ?? 50) / 100) * H, phone ? 0 : 66 + tall)
       })
     }
     measure()
@@ -105,7 +107,7 @@ export function HeroBurst({ phone }: { phone: boolean }) {
       mx = my = -1e4
     }
 
-    const t0 = performance.now() + (still ? 0 : 620)
+    const t0 = performance.now() + (still ? 0 : 280)
     let popped = false
     let raf = 0
     let seen = true
@@ -204,7 +206,7 @@ export function HeroBurst({ phone }: { phone: boolean }) {
       const p = phone ? it.phone : it.wide
       if (!p || !!it.front !== isFront) return null
       return (
-        <div key={i} className="absolute" style={{ left: `${p.x}%`, top: `${p.y}%`, width: `${p.w}vw` }}>
+        <div key={i} className="absolute" style={{ left: `${p.x}%`, top: phone ? `${p.y}%` : `max(${p.y}%, calc(66px + ${p.w * 0.38}vw))`, width: `${p.w}vw` }}>
           <div className="-translate-x-1/2 -translate-y-1/2">
             <div data-burst={i} className="opacity-0 will-change-transform" style={{ transform: `rotate(${it.rot}deg)` }}>
               <div className="drop-shadow-[0_14px_16px_rgba(17,17,16,0.16)]">

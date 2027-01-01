@@ -25,7 +25,7 @@ function Line({ children, from, delay = 0, className }: { children: ReactNode; f
 const FACTS = [
   { k: "Open to", v: SITE.openTo },
   { k: "Making now", v: "WildRoam, an open-world game" },
-  { k: "How I start", v: "User flows and edge cases first, screens after" },
+  { k: "How I start", v: "The problem first, then rough models and flows" },
 ]
 
 export function About() {
@@ -52,7 +52,7 @@ export function About() {
             a design student at <span className="f-wide font-[300]">IIT Roorkee</span>
           </Line>
           <Line from="left" delay={0.1} className="md:pl-[4vw]">
-            who plans the flows behind the screens,
+            who makes products and screens,
           </Line>
           <Line from="right" delay={0.15} className="md:pl-[20vw]">
             until the whole thing{" "}

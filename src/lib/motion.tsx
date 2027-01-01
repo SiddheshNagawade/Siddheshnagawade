@@ -42,7 +42,19 @@ export function scrollToTop() {
   else window.scrollTo(0, 0)
 }
 
+/** True while a click is carrying the page somewhere: nothing else may steer it. */
+let trip = 0
+export const travelling = () => performance.now() < trip
+const travel = (seconds: number) => {
+  trip = performance.now() + seconds * 1000 + 120
+}
+if (typeof window !== "undefined") {
+  // the visitor's own scroll always wins
+  for (const e of ["wheel", "touchstart", "keydown"]) window.addEventListener(e, () => (trip = 0), { passive: true })
+}
+
 export function scrollToY(y: number, duration = 1.3) {
+  travel(duration)
   if (lenis) lenis.scrollTo(y, { duration, force: true, easing: (t) => 1 - Math.pow(1 - t, 3) })
   else window.scrollTo({ top: y, behavior: reducedMotion() ? "auto" : "smooth" })
 }
@@ -50,7 +62,8 @@ export function scrollToY(y: number, duration = 1.3) {
 export function scrollToId(id: string, immediate = false) {
   const el = document.getElementById(id)
   if (!el) return
-  if (lenis) lenis.scrollTo(el, { immediate, duration: 1.6, force: true })
+  if (!immediate) travel(1.2)
+  if (lenis) lenis.scrollTo(el, { immediate, duration: 1.2, force: true })
   else el.scrollIntoView({ behavior: immediate ? "auto" : "smooth" })
 }
 

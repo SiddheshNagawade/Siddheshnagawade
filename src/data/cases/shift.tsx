@@ -70,8 +70,8 @@ function ShiftHero() {
         </defs>
         <Dim x1={60} y1={14.5} x2={83} y2={14.5} label="DECK · 4 PLATES × 3.3 cm SLIDE" />
         <Dim x1={88} y1={20} x2={88} y2={50} label="" d={0.2} />
-        <Callout x={79} y={34} tx={90} ty={28} label="TREE LEG" d={0.1} />
-        <Callout x={64} y={20} tx={40} ty={9} label="GOLD CLAMP · NO TOOLS" d={0.3} />
+        <Callout x={79} y={34} tx={86} ty={27} label="TREE LEG" d={0.1} />
+        <Callout x={64} y={20} tx={54} ty={7} label="GOLD CLAMP" d={0.3} />
         <Callout x={72} y={22} tx={60} ty={55} label="2000 N DESIGN LOAD" d={0.5} />
       </svg>
       <div className="absolute bottom-[10px] right-[10px] grid grid-cols-[auto_auto] border-l border-t border-[#15171A]/40 bg-[#F7F8F4] text-[9px] leading-tight md:text-[10px]" style={{ fontFamily: "'IBM Plex Mono', monospace" }}>
@@ -264,7 +264,7 @@ function Results() {
 export const shift: CaseStudy = {
   slug: "shift",
   intro:
-    "A bike carrier that folds away under the seat and opens into a seat for a second rider. I designed it in Autodesk Fusion and used simulation to decide its shape. Each round of testing showed a weak spot, and the next round fixed it.",
+    "A bike carrier that folds away under the seat and opens into a seat for a second rider. I designed it in Autodesk Fusion and used simulation to decide its shape. It passes five of its six tests. The sixth, leaning sideways, is the one to fix before I build it.",
   facts: [
     ["Course", "Computer-Aided Engineering, end term"],
     ["Design load", "80 kg rider × 2.5 for bumps = 2000 N"],
@@ -358,7 +358,7 @@ export const shift: CaseStudy = {
           t: "text",
           body: [
             "The tree shape follows the path the force takes. In a plain 13.7 kg block, 72% of the steel carried under 2 MPa while the peak was 42 MPa. Steel yields at 207, so most of that block did nothing.",
-            "Shape optimisation kept a band from the foot to the seat: **13.6 kg down to 6.67 kg**. Scroll to watch the rest fall away.",
+            "Shape optimisation kept a band from the foot to the seat: **13.6 kg down to 6.67 kg**. That block was only for finding the shape. The real carrier is thin plate and weighs about 2.1 kg. Scroll to watch the rest fall away.",
           ],
         },
         {
@@ -383,7 +383,7 @@ export const shift: CaseStudy = {
           ],
         },
         { t: "custom", node: <Sections /> },
-        { t: "row", frame: "night", items: [{ src: f("section-3"), alt: "Flat section" }, { src: f("section-1"), alt: "Flanged section" }, { src: f("section-2"), alt: "Filleted section" }] },
+        { t: "row", frame: "night", items: [{ src: f("section-3"), alt: "Flat section", caption: "Flat" }, { src: f("section-2"), alt: "Flanged section", caption: "Flanged: edges turned up" }, { src: f("section-1"), alt: "Filleted section", caption: "Filleted: corners rounded too" }] },
       ],
     },
     {
@@ -394,7 +394,7 @@ export const shift: CaseStudy = {
         {
           t: "text",
           body: [
-            "If opening it takes effort, people won't bother, so every joint works by hand. The main one is a **gold clamp** that needs no tools.",
+            "If opening it takes effort, people won't bother, so every joint works by hand. The **gold clamp** is bolted on once. After that, no tools.",
             "I tried four decks and chose **four plates that each slide 3.3 cm**, so the seat is wide when open and slim when folded.",
           ],
         },
@@ -433,7 +433,7 @@ export const shift: CaseStudy = {
           items: [
             ["Legs and seat arms", "Mild steel plate, laser cut to the tree shape, edges bent up on a press brake for stiffness"],
             ["Deck", "Four plates with a 3.3 cm slide"],
-            ["Clamp to the frame", "Bolted clamp, no tools needed once fitted"],
+            ["Clamp to the frame", "Bolted on once. After that it opens and folds without tools"],
             ["Design load", "2000 N on the seat: 80 kg rider × 2.5 for bumps"],
             ["Target", "Safety factor 2.0 on steel that yields at 207 MPa"],
           ],

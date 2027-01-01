@@ -404,3 +404,18 @@ export const CATEGORIES: { id: Category; label: string; short: string; what: str
 export const inCategory = (c: Category | "all") =>
   c === "all" ? PROJECTS : PROJECTS.filter((p) => p.folder === c || p.also?.includes(c))
 export const categoryOf = (c: Category) => CATEGORIES.find((x) => x.id === c)!
+
+/**
+ * The projects before and after this one, staying with the same kind of work:
+ * someone looking at a bike carrier gets another thing they can hold, not an app.
+ * A kind with a single project carries on with the strongest of the rest.
+ */
+export const neighbours = (p: Project) => {
+  const same = PROJECTS.filter((x) => x.folder === p.folder)
+  const list = same.length > 1 ? same : PROJECTS
+  const i = list.indexOf(p)
+  return { next: list[(i + 1) % list.length], prev: list[(i - 1 + list.length) % list.length] }
+}
+
+/** The one picture that stands for each kind of work in a sentence: picked for its colour, so it still reads when tiny. */
+export const DOOR_PIC: Record<Category, string> = { product: "kireedam", digital: "align", games: "wildroam" }

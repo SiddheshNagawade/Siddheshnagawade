@@ -120,8 +120,8 @@ function measure(main: HTMLElement): Geo | null {
     // then down the left margin, past the facts, into the work
     A.to([W * 0.022, last + (about.b - last) * 0.25], [W * 0.022, about.b - vh * 0.05], [wIn.x, wIn.y - vh * 0.02], [wIn.x, wIn.y])
   } else {
-    // hero: under the sentence and out through the gap before the pictures
-    A.to([dot.cx + W * 0.05, dot.cy + hh * 0.05], [W * 0.42, hero.y + hh * 0.8], [W * 0.585, hero.b])
+    // hero: out through the gap between the words and the pictures, clear of "Show me"
+    A.to([dot.cx + W * 0.05, dot.cy + hh * 0.05], [W * 0.6, hero.y + hh * 0.76], [W * 0.585, hero.b])
     // about: in from above, round the portrait from its top right
     const a0 = -0.8
     A.to([W * 0.57, about.y + (avatar.y - about.y) * 0.45], [cx + rx * 1.15 * Math.cos(a0), cy + ry * 1.15 * Math.sin(a0)])

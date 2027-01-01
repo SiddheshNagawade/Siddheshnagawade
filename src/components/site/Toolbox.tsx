@@ -137,7 +137,7 @@ export function Toolbox() {
         <h2 id="tools-h" className="text-[9vw] font-[740] leading-none tracking-[-0.05em] md:text-[4vw]">
           My <span className="f-wide font-[300]">toolbox</span>
         </h2>
-        <p className="max-w-[44ch] text-[16px] text-ink/65 md:text-right md:text-[17px]">Point at a pile to open it.</p>
+        <p className="max-w-[44ch] text-[16px] text-ink/65 md:text-right md:text-[17px]"><span className="md:hidden">Tap a pile to open it.</span><span className="hidden md:inline">Point at a pile to open it.</span></p>
       </div>
 
       <ul className="mt-[5vh] grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-[1.2vw] xl:grid-cols-6">

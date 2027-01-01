@@ -1,11 +1,10 @@
-import { Suspense, useState, type ReactNode } from "react"
+import { Suspense, useEffect, useState, type ReactNode } from "react"
 import { Route, Routes, useLocation } from "react-router-dom"
 import { MotionConfig } from "framer-motion"
 import Home from "@/pages/Home"
 import { CaseStudyPage as CaseStudy, PlayPage as Play, WorkIndexPage as WorkIndex } from "@/lib/routes"
 import { Cursor } from "@/components/site/Cursor"
 import { ScrollThumb } from "@/components/site/ScrollThumb"
-import { Loader } from "@/components/site/Loader"
 import { Nav } from "@/components/site/Nav"
 import { WorkBar } from "@/components/site/WorkBar"
 import { TransitionProvider, useHeld } from "@/components/site/Transition"
@@ -28,7 +27,10 @@ function Page({ children }: { children: ReactNode }) {
 }
 
 export default function App() {
+  // no loading screen: the page is there as soon as it can be drawn, and plays
+  // its entrance straight away. The signature signs itself small, in the corner.
   const [introDone, setIntroDone] = useState(false)
+  useEffect(() => setIntroDone(true), [])
   useSmoothScroll()
 
   return (
@@ -47,7 +49,6 @@ export default function App() {
             <Route path="*" element={<Home />} />
           </Routes>
           </Page>
-          {!introDone ? <Loader onDone={() => setIntroDone(true)} /> : null}
           <ScrollThumb />
           <Cursor />
         </TransitionProvider>
