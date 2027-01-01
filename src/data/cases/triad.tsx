@@ -91,9 +91,6 @@ function SketchLens() {
           animate={s ? { scale: s.z, x: `${pan(s.x, s.z)}%`, y: `${pan(s.y, s.z)}%` } : { scale: 1, x: "0%", y: "0%" }}
           transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
         />
-        {s ? null : (
-          <span className="absolute bottom-3 left-3 rounded-full bg-white/85 px-3 py-1 text-[12px]">Pick a sketch to look closer</span>
-        )}
       </div>
       <ol className="space-y-1">
         {SKETCHES.map((k, n) => {

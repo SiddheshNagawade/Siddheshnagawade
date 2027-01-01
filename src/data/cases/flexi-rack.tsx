@@ -389,7 +389,7 @@ function Demo() {
               ))}
               <span className="absolute inset-y-0 left-0 bg-black/15" style={{ width: `${(i / (N - 1)) * 100}%` }} />
             </div>
-            <p className="label mt-2 text-center opacity-50">Scroll to play · filmed at 3× speed</p>
+            <p className="label mt-2 text-center opacity-50">Filmed at 3× speed</p>
           </div>
         </div>
       </div>
